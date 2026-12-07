@@ -74,7 +74,15 @@ docs/                       dokumentasi proyek
 
 > Perintah di bawah tersedia setelah fondasi proyek selesai dibangun (lihat [Roadmap](#roadmap)).
 
-Prasyarat: Node.js LTS, pnpm (via `corepack enable`), Docker + Docker Compose.
+Prasyarat:
+
+| Tool                    | Versi                                                                   |
+| ----------------------- | ----------------------------------------------------------------------- |
+| Node.js                 | 26.14.0 LTS (`.nvmrc`; minimal 26)                                      |
+| pnpm                    | 12.26.0 (`packageManager`), pasang dengan `npm install -g pnpm@12.26.0` |
+| Docker + Docker Compose | Docker Desktop terbaru                                                  |
+
+Corepack tidak lagi dibundel sejak Node 25, jadi pnpm dipasang lewat npm.
 
 ```bash
 cp .env.example .env

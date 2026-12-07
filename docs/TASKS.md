@@ -11,7 +11,7 @@
 ## Phase 1 — Project Foundation & Repository Setup
 
 ### T1.1 — Inisialisasi monorepo
-- **Status:** [ ]
+- **Status:** [x] 2026-12-07 — pnpm verify hijau; install --frozen-lockfile bersih sukses; tanpa ^/~; .env* diabaikan kecuali .env.example
 - **Depends on:** —
 - **Objective:** Membuat kerangka monorepo pnpm + Turborepo dengan konfigurasi TypeScript bersama.
 - **Scope:** Termasuk: root `package.json`, workspace, Turborepo, `packages/config` (tsconfig/eslint/prettier bersama), `.nvmrc`, `.editorconfig`, `.gitignore`. Tidak termasuk: kode aplikasi.
