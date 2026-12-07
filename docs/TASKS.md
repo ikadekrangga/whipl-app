@@ -47,7 +47,7 @@
 - **Definition of Done:** DoD global.
 
 ### T1.4 — CI dasar
-- **Status:** [~]
+- **Status:** [x] 2026-12-07 — PR uji: lint error → `quality` merah (run 47860812722), revert → hijau (main ee2b7f8, 35 s); CI 36 s, CodeQL 65 s; semua Action di-pin SHA
 - **Depends on:** T1.3
 - **Objective:** Setiap PR otomatis diverifikasi.
 - **Scope:** `ci.yml` (install, lint, typecheck, test, build, `pnpm audit`, gitleaks), `codeql.yml`, Dependabot. Integration test dengan DB menyusul di T3.2.
