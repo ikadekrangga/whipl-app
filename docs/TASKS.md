@@ -838,3 +838,4 @@
 | 2026-12-07 | T1.2 | commitlint hanya menegakkan format Conventional Commits; Task ID `[Tx.y]` belum diwajibkan secara otomatis | Belum diwajibkan agar commit otomatis (Dependabot, merge) tidak ditolak. Menunggu konfirmasi pemilik |
 | 2026-12-07 | T1.3 | pnpm 12 menolak paket yang dirilis < 24 jam (`minimumReleaseAge`); `next@16.5.1` rilis hari ini | Dipakai `next@16.5.0`; policy tidak dilonggarkan. Menunggu konfirmasi pemilik |
 | 2026-12-07 | T1.3 | Di Windows, `pnpm install` dan `next build` (standalone) gagal/macet karena Windows Defender memindai symlink | Folder proyek dan store pnpm dikecualikan di Windows Security oleh pemilik |
+| 2026-12-07 | T1.4 | Dependabot membuka PR TypeScript 7.0.2; lint gagal karena typescript-eslint hanya mendukung `<6.1` | PR ditutup; update major `typescript` diabaikan di `dependabot.yml` sampai typescript-eslint mendukung 7.x |
