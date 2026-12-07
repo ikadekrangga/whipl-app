@@ -23,7 +23,7 @@
 - **Definition of Done:** DoD global + versi Node/pnpm terpilih dicatat di `README.md`.
 
 ### T1.2 — Tooling kualitas kode, Git hooks, dan dokumen proyek
-- **Status:** [ ]
+- **Status:** [x] 2026-12-07 — commit `asal` ditolak commitlint; AWS key palsu ditolak gitleaks; 5 ADR ada; pnpm verify hijau
 - **Depends on:** T1.1
 - **Objective:** Menegakkan konvensi commit, format, dan pencegahan bocornya secret sejak commit pertama.
 - **Scope:** lefthook, commitlint, gitleaks, template PR/issue, `README.md`, ADR awal. Tidak termasuk CI (T1.4).
@@ -833,3 +833,6 @@
 | 2026-12-07 | T9.1 | URL Pyodide/CSP hard-code `cdn.whipl.app` | Diambil dari env `CDN_BASE_URL` |
 | 2026-12-07 | T1.1 | Node 26 tidak membundel corepack | pnpm dipasang global via npm, versi tetap dikunci di `packageManager` |
 | 2026-12-07 | — | Penomoran ganda §6 di CLAUDE.md | Dirapikan (§6–§8) |
+| 2026-12-07 | T1.2 | gitleaks adalah binary Go, bukan paket npm, sehingga versinya tidak terkunci di lockfile | Dipasang via winget (8.30.1) dan dicatat di README; di CI (T1.4) dipin lewat action ber-SHA. Menunggu konfirmasi pemilik |
+| 2026-12-07 | T1.2 | Sejak gitleaks 8.19, `protect` sudah deprecated (pengganti: `gitleaks git --staged`) tetapi masih berfungsi | Tetap `protect --staged` sesuai task; bisa diganti nanti. Menunggu konfirmasi pemilik |
+| 2026-12-07 | T1.2 | commitlint hanya menegakkan format Conventional Commits; Task ID `[Tx.y]` belum diwajibkan secara otomatis | Belum diwajibkan agar commit otomatis (Dependabot, merge) tidak ditolak. Menunggu konfirmasi pemilik |

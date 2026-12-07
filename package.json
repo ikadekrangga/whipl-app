@@ -16,8 +16,11 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@whipl/config": "workspace:*",
     "eslint": "10.16.0",
+    "lefthook": "2.3.1",
     "prettier": "3.10.2",
     "turbo": "2.11.14",
     "typescript": "6.0.3"

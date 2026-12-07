@@ -81,8 +81,14 @@ Prasyarat:
 | Node.js                 | 26.14.0 LTS (`.nvmrc`; minimal 26)                                      |
 | pnpm                    | 12.26.0 (`packageManager`), pasang dengan `npm install -g pnpm@12.26.0` |
 | Docker + Docker Compose | Docker Desktop terbaru                                                  |
+| gitleaks                | 8.30.1 (`winget install Gitleaks.Gitleaks`, dipakai hook pre-commit)    |
 
 Corepack tidak lagi dibundel sejak Node 25, jadi pnpm dipasang lewat npm.
+
+`pnpm install` juga memasang Git hooks (lefthook):
+
+- **pre-commit:** Prettier dan ESLint pada file yang di-stage, serta gitleaks untuk mencegah secret ter-commit.
+- **commit-msg:** commitlint memastikan format [Conventional Commits](https://www.conventionalcommits.org/) dengan Task ID, mis. `feat(api): add session store [T4.1]`.
 
 ```bash
 cp .env.example .env
@@ -111,6 +117,7 @@ pnpm local:up              # buka https://whipl.localhost
 | [Implementation Roadmap](docs/IMPLEMENTATION_ROADMAP.md) | Phase dan milestone                                       |
 | [Tasks](docs/TASKS.md)                                   | Daftar task implementasi                                  |
 | [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)             | Docker, Nginx, CI/CD, backup                              |
+| [ADR](docs/adr/)                                         | Catatan keputusan arsitektur                              |
 
 ## Roadmap
 
