@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+node_modules
+dist
+.next
+.turbo
+coverage
+
+# owner-maintained documentation, formatted by hand
+CLAUDE.md
+docs/
