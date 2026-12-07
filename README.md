@@ -104,6 +104,25 @@ Stack production-like (Nginx + HTTPS lokal + 2 replika web/api):
 pnpm local:up              # buka https://whipl.localhost
 ```
 
+## CI dan Branch Protection
+
+Setiap PR dan push ke `main` menjalankan GitHub Actions:
+
+| Workflow     | Job                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------- |
+| `ci.yml`     | `quality` (lint + typecheck), `test`, `build`, `security` (`pnpm audit` + gitleaks) |
+| `codeql.yml` | Analisis CodeQL JavaScript/TypeScript (juga mingguan)                               |
+
+Dependabot membuka PR update dependency npm dan GitHub Actions setiap minggu.
+
+Branch protection untuk `main` diaktifkan manual oleh pemilik repo di **Settings → Branches → Add branch ruleset** (atau _Add rule_):
+
+- Target: branch `main`.
+- **Require a pull request before merging**. Selama proyek dikerjakan sendiri, _required approvals_ = 0 (GitHub tidak mengizinkan approve PR milik sendiri); naikkan ke 1 dan aktifkan _Require review from Code Owners_ saat ada kontributor lain.
+- **Require status checks to pass**: `quality (lint + typecheck)`, `test`, `build`, `security (audit + gitleaks)`, `analyze`. Aktifkan juga _Require branches to be up to date before merging_.
+- **Block force pushes** dan **Restrict deletions**.
+- Merge memakai **squash** (Settings → General → Pull Requests: hanya _Allow squash merging_).
+
 ## Dokumentasi
 
 | Dokumen                                                  | Isi                                                       |
