@@ -1,0 +1,835 @@
+# TASKS — Whipl
+
+> Daftar task untuk Claude Code. **One Task at a Time.** Baca `CLAUDE.md` dan `IMPLEMENTATION_ROADMAP.md` §1 sebelum mulai.
+>
+> Status: `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai (tambahkan tanggal + ringkasan validasi satu baris).
+> Setiap task memiliki: ID, Nama, Depends on, Objective, Scope, Technical Requirements, Expected Files, Implementation Instructions, Testing Requirements, Acceptance Criteria, dan Definition of Done.
+> **DoD global** (`DEVELOPMENT_GUIDELINES.md` §6) berlaku untuk **semua** task, ditambah DoD spesifik di masing-masing task.
+
+---
+
+## Phase 1 — Project Foundation & Repository Setup
+
+### T1.1 — Inisialisasi monorepo
+- **Status:** [ ]
+- **Depends on:** —
+- **Objective:** Membuat kerangka monorepo pnpm + Turborepo dengan konfigurasi TypeScript bersama.
+- **Scope:** Termasuk: root `package.json`, workspace, Turborepo, `packages/config` (tsconfig/eslint/prettier bersama), `.nvmrc`, `.editorconfig`, `.gitignore`. Tidak termasuk: kode aplikasi.
+- **Technical Requirements:** Node LTS aktif terbaru; pnpm via `packageManager` (dipasang global dengan npm, karena corepack tidak dibundel sejak Node 25); versi dependency dikunci persis (tanpa `^`/`~`, set `save-exact=true` di `.npmrc`); TS strict (`DEVELOPMENT_GUIDELINES.md` §3.1).
+- **Expected Files:** `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.npmrc`, `.nvmrc`, `.editorconfig`, `.gitignore`, `packages/config/{tsconfig.base.json,eslint.config.js,prettier.config.js,package.json}`.
+- **Implementation Instructions:** 1) Inisialisasi workspace `apps/*` dan `packages/*`. 2) Definisikan pipeline turbo `build`, `lint`, `typecheck`, `test`, `dev` beserta dependensi dan output cache. 3) Buat script root sesuai `DEVELOPMENT_GUIDELINES.md` §2, termasuk `verify`. 4) ESLint flat config dengan `typescript-eslint` strict, `eslint-plugin-boundaries` (aturan di `SYSTEM_ARCHITECTURE.md` §4.3), dan `no-restricted-properties` untuk `$queryRawUnsafe`/`$executeRawUnsafe`.
+- **Testing Requirements:** `pnpm install --frozen-lockfile` sukses di direktori bersih; `pnpm lint` dan `pnpm typecheck` berjalan (boleh tanpa target).
+- **Acceptance Criteria:** (1) `pnpm verify` keluar dengan kode 0; (2) tidak ada versi dependency dengan `^`/`~`; (3) `.gitignore` mengabaikan `.env*` kecuali `.env.example`.
+- **Definition of Done:** DoD global + versi Node/pnpm terpilih dicatat di `README.md`.
+
+### T1.2 — Tooling kualitas kode, Git hooks, dan dokumen proyek
+- **Status:** [ ]
+- **Depends on:** T1.1
+- **Objective:** Menegakkan konvensi commit, format, dan pencegahan bocornya secret sejak commit pertama.
+- **Scope:** lefthook, commitlint, gitleaks, template PR/issue, `README.md`, ADR awal. Tidak termasuk CI (T1.4).
+- **Technical Requirements:** Conventional Commits; hook pre-commit menjalankan prettier dan eslint pada file staged serta `gitleaks protect --staged`; hook commit-msg menjalankan commitlint.
+- **Expected Files:** `lefthook.yml`, `commitlint.config.js`, `.gitleaks.toml`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/{bug,task}.md`, `README.md`, `docs/adr/0001..0005-*.md` (`SYSTEM_ARCHITECTURE.md` §14), `CODEOWNERS`.
+- **Implementation Instructions:** 1) Pasang dan konfigurasi tool. 2) Template PR memuat Task ID, ringkasan, cara uji, dan checklist keamanan (`SECURITY_GUIDELINES.md` §15). 3) Tulis 5 ADR singkat (Konteks, Keputusan, Konsekuensi, Alternatif) berdasarkan dokumen arsitektur.
+- **Testing Requirements:** Commit dengan pesan `asal` ditolak; commit file berisi string seperti AWS key palsu ditolak gitleaks.
+- **Acceptance Criteria:** (1) Kedua percobaan di atas gagal dengan pesan yang jelas; (2) commit `chore: setup tooling [T1.2]` berhasil; (3) 5 file ADR ada.
+- **Definition of Done:** DoD global.
+
+### T1.3 — Skeleton aplikasi dan package
+- **Status:** [ ]
+- **Depends on:** T1.2
+- **Objective:** Membuat kerangka `apps/web`, `apps/api`, dan semua `packages/*` yang bisa di-build dan diuji.
+- **Scope:** Next.js App Router minimal (halaman `/` statis), NestJS + Fastify dengan `GET /api/v1/health/live`, package `shared`, `visualizer-engine`, `python-tracer`, dan `ui-tokens` dengan satu export + satu test. Tidak termasuk DB, auth, maupun Docker.
+- **Technical Requirements:** Global prefix `api/v1`; Vitest di semua workspace; `packages/visualizer-engine` tanpa dependency DOM/Node (atur `lib` tsconfig ke `ES2022` saja); Next.js `output: 'standalone'`.
+- **Expected Files:** `apps/web/{package.json,next.config.ts,src/app/layout.tsx,src/app/page.tsx}`, `apps/api/{package.json,src/main.ts,src/app.module.ts,src/modules/health/*}`, `packages/*/{package.json,src/index.ts,src/index.spec.ts,tsconfig.json}`.
+- **Implementation Instructions:** Ikuti struktur `SYSTEM_ARCHITECTURE.md` §4. API listen di `PORT` (default 4000), web di 3000. Health controller ditandai `@Public()` (buat dekorator placeholder di `common/decorators`).
+- **Testing Requirements:** Test unit health controller; test e2e ringan Supertest untuk `GET /api/v1/health/live` → 200.
+- **Acceptance Criteria:** (1) `pnpm build` sukses untuk semua workspace; (2) `pnpm test` hijau; (3) import dari `apps/web` di dalam `packages/shared` membuat lint gagal (uji aturan boundaries, lalu kembalikan).
+- **Definition of Done:** DoD global.
+
+### T1.4 — CI dasar
+- **Status:** [ ]
+- **Depends on:** T1.3
+- **Objective:** Setiap PR otomatis diverifikasi.
+- **Scope:** `ci.yml` (install, lint, typecheck, test, build, `pnpm audit`, gitleaks), `codeql.yml`, Dependabot. Integration test dengan DB menyusul di T3.2.
+- **Technical Requirements:** Actions di-pin ke commit SHA; cache pnpm store dan Turborepo; `permissions: contents: read` secara default; concurrency membatalkan run lama di branch yang sama.
+- **Expected Files:** `.github/workflows/{ci.yml,codeql.yml}`, `.github/dependabot.yml`.
+- **Implementation Instructions:** Job dipecah: `quality` (lint+typecheck), `test`, `build`, `security` (audit+gitleaks). Branch protection didokumentasikan di `README.md` untuk diaktifkan manual oleh pemilik repo.
+- **Testing Requirements:** Buka PR uji yang sengaja punya error lint → CI merah; setelah diperbaiki → hijau.
+- **Acceptance Criteria:** (1) Workflow berjalan di PR; (2) waktu CI < 8 menit dengan cache; (3) tidak ada Action yang di-pin ke tag mutable.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 2 — Infrastructure & Environment Configuration
+
+### T2.1 — Validasi environment dan konfigurasi
+- **Status:** [ ]
+- **Depends on:** T1.4
+- **Objective:** Aplikasi gagal start dengan pesan jelas jika konfigurasi salah.
+- **Scope:** Skema env zod untuk api dan web, `.env.example` lengkap (`DEPLOYMENT_GUIDE.md` §3), dan modul `config` di API.
+- **Technical Requirements:** Secret wajib ≥ 32 karakter di production; URL divalidasi; nilai default hanya untuk development.
+- **Expected Files:** `apps/api/src/infra/config/{env.schema.ts,config.module.ts}`, `apps/web/src/lib/env.ts`, `.env.example`.
+- **Implementation Instructions:** Ekspor tipe `Env` dari skema; inject lewat provider; dilarang membaca `process.env` di luar modul config (tegakkan dengan ESLint `no-restricted-properties`).
+- **Testing Requirements:** Unit test skema: env lengkap → lolos; `SESSION_SECRET` pendek di production → error yang menyebut nama variabel.
+- **Acceptance Criteria:** (1) API tanpa `DATABASE_URL` keluar dengan kode ≠ 0 dan pesan menyebut variabel; (2) `.env.example` memuat semua variabel di skema (dicek oleh test yang mem-parse kedua file).
+- **Definition of Done:** DoD global.
+
+### T2.2 — Dockerfile produksi
+- **Status:** [ ]
+- **Depends on:** T2.1
+- **Objective:** Image web dan api yang kecil, aman, dan reproducible.
+- **Scope:** `infra/docker/web.Dockerfile`, `api.Dockerfile`, `.dockerignore`.
+- **Technical Requirements:** Multi-stage, base image dipin dengan digest, `USER node`, hanya dependency production, `HEALTHCHECK`, tanpa secret di layer, dan label OCI (`org.opencontainers.image.revision`).
+- **Expected Files:** File di atas.
+- **Implementation Instructions:** Gunakan `turbo prune --docker` untuk konteks build minimal. Web memakai output standalone Next.js.
+- **Testing Requirements:** Build kedua image secara lokal; `docker run` api dengan env dummy lalu cek health; scan Trivy lokal.
+- **Acceptance Criteria:** (1) Image api < 250 MB dan web < 300 MB; (2) `docker run --user` tidak diperlukan (sudah non-root, cek `id`); (3) Trivy: 0 critical.
+- **Definition of Done:** DoD global + ukuran image dicatat di PR.
+
+### T2.3 — Stack Compose development dan Nginx dev
+- **Status:** [ ]
+- **Depends on:** T2.2
+- **Objective:** Satu perintah untuk menjalankan semua dependensi lokal di balik Nginx, meniru topologi production.
+- **Scope:** `compose.dev.yml` (postgres 17, redis 7, mailpit, nginx), konfigurasi Nginx dev (routing `/api` → api host, `/` → web host), serta script `pnpm dev:infra` dan `dev:infra:down`.
+- **Technical Requirements:** Volume bernama untuk data postgres; healthcheck setiap service; port Nginx 8080; Nginx dev memakai snippet header keamanan yang sama dengan production (tanpa HSTS).
+- **Expected Files:** `infra/compose/compose.dev.yml`, `infra/nginx/dev.conf`, `infra/nginx/snippets/{security-headers.conf,proxy.conf}`.
+- **Implementation Instructions:** Web dan api berjalan di host (`pnpm dev`) agar hot reload cepat; Nginx meneruskan ke `host.docker.internal`.
+- **Testing Requirements:** Jalankan stack; `curl -i localhost:8080/api/v1/health/live` → 200 dengan header `X-Content-Type-Options`; `curl localhost:8080/` → HTML web.
+- **Acceptance Criteria:** (1) Kedua curl berhasil; (2) `docker compose ps` menunjukkan semua service `healthy`; (3) langkah setup di `DEVELOPMENT_GUIDELINES.md` §1 bekerja persis di mesin bersih.
+- **Definition of Done:** DoD global.
+
+### T2.4 — Konfigurasi Nginx produksi
+- **Status:** [ ]
+- **Depends on:** T2.3
+- **Objective:** Reverse proxy dan load balancer production yang aman dan teruji.
+- **Scope:** Konfigurasi sesuai `DEPLOYMENT_GUIDE.md` §5: upstream dengan file include, rate limit zona `api`/`auth`, `limit_conn`, real IP Cloudflare, allowlist Cloudflare, header keamanan, blokir `/api/v1/metrics` dan `/api/revalidate`, gzip/brotli, log JSON dengan `$request_id`.
+- **Technical Requirements:** File daftar IP Cloudflare dibuat oleh script `infra/scripts/update-cloudflare-ips.sh`; konfigurasi lolos `nginx -t`.
+- **Expected Files:** `infra/nginx/nginx.conf`, `infra/nginx/conf.d/whipl.conf`, `infra/nginx/snippets/*.conf`, `infra/nginx/upstreams/{web,api}-{blue,green}.conf`, `infra/scripts/update-cloudflare-ips.sh`, `infra/nginx/test/`.
+- **Implementation Instructions:** Buat test berbasis Compose (`infra/nginx/test/compose.test.yml`) dengan dua container `whoami` sebagai upstream untuk membuktikan load balancing dan rate limiting. Untuk test, mode allowlist Cloudflare diganti ke jaringan lokal lewat variabel template.
+- **Testing Requirements:** Script `infra/nginx/test/run.sh`: (a) `nginx -t`; (b) 20 request → terbagi ke 2 upstream; (c) 10 request cepat ke `/api/v1/auth/login` → ada 429; (d) `/api/v1/metrics` → 404; (e) header keamanan ada; (f) satu upstream dimatikan → request tetap sukses.
+- **Acceptance Criteria:** Semua poin (a)–(f) lolos dan dijalankan di CI (job `nginx-test`).
+- **Definition of Done:** DoD global.
+
+### T2.5 — Logging, request id, error handling, metrics, dan graceful shutdown (API)
+- **Status:** [ ]
+- **Depends on:** T2.4
+- **Objective:** Fondasi observability dan error yang konsisten untuk semua modul API selanjutnya.
+- **Scope:** Logger pino dengan redaction, interceptor request id, exception filter problem+json (`API_SPECIFICATION.md` §2), `AppError` + `error-codes.ts` di `shared`, endpoint `/metrics` (prom-client, histogram per route template), `/health/ready` (kerangka; cek DB/Redis ditambahkan di T3.2/T4.1), graceful shutdown, dan Sentry API.
+- **Technical Requirements:** Field log sesuai `SYSTEM_ARCHITECTURE.md` §9.1; redaction sesuai `SECURITY_GUIDELINES.md` §12; label metrik memakai route template (bukan URL mentah) untuk mencegah kardinalitas tinggi.
+- **Expected Files:** `apps/api/src/infra/logger/*`, `apps/api/src/common/{filters/problem.filter.ts,interceptors/request-id.interceptor.ts,errors/app-error.ts}`, `apps/api/src/infra/metrics/*`, `packages/shared/src/error-codes.ts`.
+- **Implementation Instructions:** Respons error 500 tidak boleh berisi stack trace. `X-Request-Id` dari Nginx dipakai jika ada; jika tidak, dibuat (UUID v7).
+- **Testing Requirements:** Integration: route uji yang melempar `AppError('conflict')` → 409 problem+json; error tak terduga → 500 tanpa stack; log hasil tangkapan tidak berisi field `password` (kirim body berisi password ke route uji); `/metrics` memuat `http_request_duration_seconds`.
+- **Acceptance Criteria:** Semua test di atas lolos; `SIGTERM` saat ada request lambat (route uji 2 s) → request selesai 200 sebelum proses keluar.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 3 — Database Architecture & Migration
+
+### T3.1 — Skema Prisma dan migrasi awal
+- **Status:** [ ]
+- **Depends on:** T2.5
+- **Objective:** Semua tabel, enum, constraint, dan index sesuai `DATABASE_DESIGN.md`.
+- **Scope:** `schema.prisma` + migrasi pertama + SQL tambahan (citext, CHECK, generated `search_vector`, constraint deferrable, partial GIN index, grant role).
+- **Technical Requirements:** UUID v7 dibuat di aplikasi (helper di `shared`); nama tabel/kolom `snake_case` lewat `@@map`/`@map`; extension `citext`.
+- **Expected Files:** `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/<ts>_init/migration.sql`, `apps/api/prisma/sql/roles.sql` (untuk provisioning), `apps/api/src/infra/prisma/prisma.service.ts`.
+- **Implementation Instructions:** Buat migrasi dengan `prisma migrate dev --create-only`, tambahkan SQL manual, lalu terapkan. Dokumentasikan setiap SQL manual dengan komentar `-- see DATABASE_DESIGN.md §x`.
+- **Testing Requirements:** Test integrasi skema: insert lesson dengan slug duplikat di series yang sama → gagal; `display_name` 1 karakter → gagal CHECK; tukar `order_index` dua lesson dalam satu transaksi → sukses; `search_vector` terisi otomatis.
+- **Acceptance Criteria:** (1) `prisma migrate deploy` di DB kosong sukses; (2) `prisma migrate diff` antara schema dan DB tidak menunjukkan selisih; (3) semua test di atas lolos.
+- **Definition of Done:** DoD global + ERD di `DATABASE_DESIGN.md` diperbarui jika ada penyesuaian.
+
+### T3.2 — Infrastruktur repository dan harness test integrasi
+- **Status:** [ ]
+- **Depends on:** T3.1
+- **Objective:** Pola akses data yang seragam dan test integrasi yang andal.
+- **Scope:** Base repository dengan dukungan `tx`; helper transaksi; harness test (Testcontainers lokal, service container di CI, truncate per file); cek DB di `/health/ready`; job integration di `ci.yml`.
+- **Technical Requirements:** Pool connection dari env `DATABASE_POOL_SIZE`; tidak ada akses Prisma di luar `*.repository.ts` (aturan lint).
+- **Expected Files:** `apps/api/src/infra/prisma/{base.repository.ts,transaction.ts}`, `apps/api/test/setup/{db.ts,app.ts}`, `apps/api/vitest.int.config.ts`, update `.github/workflows/ci.yml`.
+- **Implementation Instructions:** `createTestApp()` mem-bootstrap Nest app lengkap dengan DB asli untuk Supertest.
+- **Testing Requirements:** Test contoh repository (insert/find category) dan test `/health/ready` → 503 ketika DB dimatikan (mock koneksi gagal).
+- **Acceptance Criteria:** (1) `pnpm test` menjalankan unit + integration; (2) CI job integration hijau; (3) test berjalan stabil 5 kali berturut-turut tanpa flake.
+- **Definition of Done:** DoD global.
+
+### T3.3 — Seed data
+- **Status:** [ ]
+- **Depends on:** T3.2
+- **Objective:** Data awal sesuai `DATABASE_DESIGN.md` §7 dan PRD §5.2.
+- **Scope:** `seed.ts` idempoten (category, series, lesson, pengguna dev); `seed-large.ts`. Config visualization diisi setelah plugin tersedia (T5.x memperbarui seed); di task ini visualization belum dibuat.
+- **Technical Requirements:** Upsert berdasarkan slug/email; pengguna dev tidak dibuat di production; password dari `SEED_DEFAULT_PASSWORD`.
+- **Expected Files:** `apps/api/prisma/{seed.ts,seed-large.ts}`, `apps/api/prisma/seed-data/*.ts` (konten lesson Markdown).
+- **Implementation Instructions:** Konten Markdown lesson ditulis singkat (3–6 paragraf) dan akurat secara teknis, dengan rumus KaTeX bila relevan.
+- **Testing Requirements:** Test integrasi: seed dua kali → jumlah baris sama; `NODE_ENV=production` → tidak ada user dev.
+- **Acceptance Criteria:** (1) Setelah seed: 2 category, 4 series, 16 lesson berstatus published; (2) idempoten; (3) `seed:large` selesai < 5 menit.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 4 — Authentication & Authorization
+
+### T4.1 — Redis dan session store
+- **Status:** [ ]
+- **Depends on:** T3.3
+- **Objective:** Penyimpanan sesi server-side yang bisa dicabut.
+- **Scope:** Modul Redis (ioredis, TLS di prod), `SessionService` (create, get, touch, rotate, revoke, revokeAllForUser), cookie helper, dan cek Redis di `/health/ready`.
+- **Technical Requirements:** Sesuai `DATABASE_DESIGN.md` §5 dan `SECURITY_GUIDELINES.md` §4 (sid 32 byte, key = hash, idle 7 hari, absolut 30 hari, cookie `__Host-` di production).
+- **Expected Files:** `apps/api/src/infra/redis/*`, `apps/api/src/modules/auth/session/{session.service.ts,session.guard.ts,cookie.ts}`.
+- **Implementation Instructions:** Guard global membaca cookie → memuat sesi → menaruh `request.session` (`{userId, role}`) atau anonim. `touch` dibatasi maksimal sekali per 5 menit.
+- **Testing Requirements:** Unit dengan Redis asli (testcontainer): rotate mengubah sid dan menghapus yang lama; revokeAll menghapus semua sid user; sesi melewati batas absolut ditolak (fake time).
+- **Acceptance Criteria:** Semua test lolos; key Redis tidak berisi sid mentah (cek dengan `SCAN`).
+- **Definition of Done:** DoD global.
+
+### T4.2 — Register, login, logout, me, dan CSRF
+- **Status:** [ ]
+- **Depends on:** T4.1
+- **Objective:** Alur autentikasi dasar sesuai `API_SPECIFICATION.md` §4.2.
+- **Scope:** Endpoint `csrf`, `register`, `login`, `logout`, `logout-all`, `me`; `PasswordService` (Argon2id, daftar password umum, opsi HIBP); `CsrfGuard`; cek header `Origin`; audit untuk event auth (audit module minimal, dilengkapi di T4.5).
+- **Technical Requirements:** `SECURITY_GUIDELINES.md` §2–4, §9. Skema zod request/response di `packages/shared/src/schemas/auth.ts`.
+- **Expected Files:** `apps/api/src/modules/auth/*`, `apps/api/src/modules/users/{users.repository.ts,users.service.ts}`, `apps/api/src/common/guards/csrf.guard.ts`, `packages/shared/src/schemas/auth.ts`, `packages/shared/src/data/common-passwords.txt`.
+- **Implementation Instructions:** Login untuk email tidak terdaftar tetap memverifikasi terhadap hash dummy. Email dinormalisasi. Sesi dirotasi saat login/register.
+- **Testing Requirements:** Integration test untuk US-09 AC1–AC3 (AC2 bersama T4.3), tanpa CSRF → 403, Origin asing → 403, password umum → 422, dan perbedaan waktu respons email terdaftar vs tidak < 50 ms (rata-rata 20 percobaan).
+- **Acceptance Criteria:** US-09 AC1 dan AC3 lolos; semua test di atas lolos.
+- **Definition of Done:** DoD global + dokumentasi OpenAPI untuk endpoint auth muncul di `/api/v1/docs` (dev).
+
+### T4.3 — Rate limiting dan lockout
+- **Status:** [ ]
+- **Depends on:** T4.2
+- **Objective:** Mencegah brute force dan penyalahgunaan endpoint.
+- **Scope:** `RateLimitService` (sliding window Redis, skrip Lua atomik), dekorator `@RateLimit(scope, limit, window, keyFn)`, aturan di `API_SPECIFICATION.md` §5, lockout email + notifikasi (notifikasi dikirim setelah T4.4, sediakan hook-nya).
+- **Technical Requirements:** Respons 429 problem+json dengan `Retry-After`; kunci per (email+IP), per IP, dan per user.
+- **Expected Files:** `apps/api/src/common/rate-limit/*`.
+- **Implementation Instructions:** IP diambil dari `request.ip` dengan `trustProxy` dibatasi ke `TRUSTED_PROXY_CIDRS`.
+- **Testing Requirements:** US-09 AC2; register ke-6 dalam satu jam dari IP sama → 429; header `X-Forwarded-For` palsu dari luar proxy tepercaya tidak mengubah kunci.
+- **Acceptance Criteria:** Semua test lolos.
+- **Definition of Done:** DoD global.
+
+### T4.4 — Mail, antrean, dan reset password
+- **Status:** [ ]
+- **Depends on:** T4.3
+- **Objective:** Reset password yang aman dan pengiriman email yang andal.
+- **Scope:** `MailModule` dengan adapter (Mailpit/SMTP untuk dev, Resend/SES untuk prod), BullMQ queue `mail` + entrypoint `worker`, template email teks + HTML sederhana, endpoint `forgot` dan `reset`, job harian pembersihan token, serta notifikasi lockout dari T4.3.
+- **Technical Requirements:** `SECURITY_GUIDELINES.md` §3; token disimpan sebagai hash SHA-256; respons `forgot` selalu 202.
+- **Expected Files:** `apps/api/src/modules/mail/*`, `apps/api/src/worker.ts`, `apps/api/src/modules/auth/password-reset/*`.
+- **Implementation Instructions:** Link reset: `${APP_ORIGIN}/reset-password?token=...`. Retry job email: 5 kali dengan backoff eksponensial.
+- **Testing Requirements:** US-10 AC1–AC3 (integration, mengambil email dari Mailpit API di test lokal atau adapter in-memory di CI).
+- **Acceptance Criteria:** US-10 lolos; token tidak muncul di log (dicek di test dengan log capture).
+- **Definition of Done:** DoD global.
+
+### T4.5 — RBAC, default-deny, dan audit log
+- **Status:** [ ]
+- **Depends on:** T4.4
+- **Objective:** Otorisasi yang tidak bisa terlupa dan jejak audit yang lengkap.
+- **Scope:** Dekorator `@Public()`, `@Roles(...)`, `RolesGuard`; test yang memindai semua route dan gagal jika ada route tanpa dekorator akses; `AuditService.record(tx, event)`; event auth dipindahkan ke service ini.
+- **Technical Requirements:** `SECURITY_GUIDELINES.md` §5, §12; role DB aplikasi tidak bisa UPDATE/DELETE `audit_logs`.
+- **Expected Files:** `apps/api/src/common/{decorators/{public,roles}.decorator.ts,guards/roles.guard.ts}`, `apps/api/src/modules/audit/*`, `apps/api/test/security/route-access.int-spec.ts`.
+- **Implementation Instructions:** Pemindaian route memakai `DiscoveryService` Nest untuk membaca metadata semua handler.
+- **Testing Requirements:** Test pemindaian; route uji `@Roles('admin')` dipanggil dengan sesi learner → 403 dan tanpa sesi → 401; mencoba `UPDATE audit_logs` dengan koneksi `whipl_app` → error permission.
+- **Acceptance Criteria:** Semua test lolos; US-13 AC1 (bagian API) lolos untuk route uji.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 5 — Visualizer Engine Core
+
+### T5.1 — Frame protocol dan registry
+- **Status:** [ ]
+- **Depends on:** T4.5
+- **Objective:** Kontrak tunggal untuk semua visualisasi.
+- **Scope:** Skema zod `Frame`, `GridSnapshot`, `Trace`, `CellState` (`SYSTEM_ARCHITECTURE.md` §5.1); interface `VisualizerPlugin`; `registry` (register, get, list, `toJsonSchema` lewat `zod-to-json-schema`); helper `runPlugin(type, config, maxFrames)`; konstanta di `shared/limits.ts`; CLI demo.
+- **Technical Requirements:** TypeScript murni; coverage ≥ 90%.
+- **Expected Files:** `packages/visualizer-engine/src/{protocol.ts,plugin.ts,registry.ts,run.ts,helpers/grid.ts,cli/demo.ts}`.
+- **Implementation Instructions:** Helper grid: `pad(img, size, mode)`, `window(img, y, x, h, w)`, `rotate180(k)`, dan `cellsOf(...)` untuk membangun state sel.
+- **Testing Requirements:** Unit test helper; registry menolak type duplikat; `runPlugin` berhenti di `maxFrames` dengan status `step_limit`.
+- **Acceptance Criteria:** Semua test lolos; `pnpm --filter visualizer-engine demo <type>` tersedia (dipakai setelah plugin ada).
+- **Definition of Done:** DoD global.
+
+### T5.2 — Plugin Series S1: Array & Loop
+- **Status:** [ ]
+- **Depends on:** T5.1
+- **Objective:** Visualizer `array.indexing`, `array.slicing`, `array.padding`, `loop.traversal`, dan `loop.pointwise` (negatif, threshold, invers biner).
+- **Scope:** Plugin + test + update seed visualization untuk lesson S1.
+- **Technical Requirements:** Config dibatasi ukuran matriks 2–10; nilai 0–255 (biner 0/1); pseudocode dan narasi berbahasa Indonesia; `loop.pointwise` menghasilkan 3 frame per piksel (posisi, baca, tulis) + frame awal/akhir.
+- **Expected Files:** `packages/visualizer-engine/src/plugins/{array,loop}/*.ts` + `*.spec.ts`.
+- **Implementation Instructions:** Ikuti prosedur `DEVELOPMENT_GUIDELINES.md` §8. Contoh verifikasi manual: input `[[12,200,45],[130,90,255],[0,127,128]]`, threshold T=128 dengan aturan `r >= T` → `[[0,1,0],[1,0,1],[0,0,1]]`.
+- **Testing Requirements:** Kesetaraan dengan `reference()` untuk default + 200 input acak (fast-check); jumlah frame = rumus; snapshot frame ke-0, tengah, dan terakhir.
+- **Acceptance Criteria:** Semua plugin S1 lolos test; contoh verifikasi manual di atas cocok.
+- **Definition of Done:** DoD global + seed diperbarui dan dijalankan ulang tanpa error.
+
+### T5.3 — Plugin Series S2: Konvolusi & Filter
+- **Status:** [ ]
+- **Depends on:** T5.2
+- **Objective:** `conv.sliding_window`, `conv.correlation`, `conv.convolution` (dengan frame rotasi kernel 180°), dan `filter.rank` (median/min/max).
+- **Scope:** Plugin + test + seed lesson S2 (preset kernel mean, Gaussian 3×3, Sobel x/y, Laplacian).
+- **Technical Requirements:** Padding `zero`/`replicate`; kernel 3×3 atau 5×5; output tidak di-clip secara default, dengan opsi `clip: boolean`; frame perhitungan menyertakan grid produk elemen (`jendela × kernel`) dan jumlahnya di `vars`.
+- **Expected Files:** `packages/visualizer-engine/src/plugins/{conv,filter}/*`.
+- **Implementation Instructions:** Narasi menjelaskan kenapa korelasi = konvolusi untuk kernel simetris (US-06 AC2).
+- **Testing Requirements:** Kesetaraan referensi (property-based); test khusus kernel asimetris → hasil korelasi ≠ konvolusi; kernel simetris → hasil sama.
+- **Acceptance Criteria:** Test lolos; US-06 AC1 dan AC2 terpenuhi pada tingkat frame.
+- **Definition of Done:** DoD global + seed diperbarui.
+
+### T5.4 — Plugin Series S3: Morfologi
+- **Status:** [ ]
+- **Depends on:** T5.3
+- **Objective:** `morph.structuring_element`, `morph.erosion`, `morph.dilation`, `morph.opening`, `morph.closing`, `morph.boundary`, dan `morph.hole_filling`.
+- **Scope:** Plugin + test + seed lesson S3.
+- **Technical Requirements:** Citra biner 0/1, ukuran 3–10; SE 3×3 atau 5×5 dengan origin di tengah, preset `square`/`cross` atau custom; padding 0; frame cek memberi state `match`/`mismatch` pada setiap posisi SE; opening/closing memakai `phase` "Erosi"/"Dilasi"; hole filling memakai dilasi kondisional iteratif dengan batas iterasi.
+- **Expected Files:** `packages/visualizer-engine/src/plugins/morph/*`.
+- **Implementation Instructions:** Konvensi objek = 1 (putih) dicantumkan di narasi frame awal.
+- **Testing Requirements:** Kesetaraan dengan referensi independen (implementasi referensi ditulis terpisah dari generator); properti: erosi ⊆ input ⊆ dilasi untuk SE yang memuat origin; opening idempoten.
+- **Acceptance Criteria:** Test dan properti lolos.
+- **Definition of Done:** DoD global + seed diperbarui.
+
+### T5.5 — Plugin Series S4: Segmentasi
+- **Status:** [ ]
+- **Depends on:** T5.4
+- **Objective:** `seg.otsu` (histogram, varians antar-kelas per T, T optimal), `seg.connected_components` (BFS, konektivitas 4/8), dan `seg.region_growing` (seed + toleransi).
+- **Scope:** Plugin + test + seed lesson S4.
+- **Technical Requirements:** Untuk Otsu, frame menampilkan histogram sebagai grid 1 baris dan nilai varians di `vars`; BFS menampilkan isi antrean di `vars`; label komponen ditampilkan sebagai angka di grid output.
+- **Expected Files:** `packages/visualizer-engine/src/plugins/seg/*`.
+- **Implementation Instructions:** T Otsu memakai aturan tie-break T terkecil; didokumentasikan di narasi.
+- **Testing Requirements:** Otsu dibandingkan dengan referensi pada 200 histogram acak; jumlah komponen dibandingkan dengan referensi union-find independen.
+- **Acceptance Criteria:** Test lolos; `pnpm --filter visualizer-engine demo seg.otsu` mencetak T optimal.
+- **Definition of Done:** DoD global + seed lengkap untuk 16 lesson.
+
+---
+
+## Phase 6 — Core Backend API
+
+### T6.1 — Katalog publik (category & series)
+- **Status:** [ ]
+- **Depends on:** T5.5
+- **Objective:** `GET /categories`, `GET /series`, `GET /series/{slug}` (`API_SPECIFICATION.md` §4.3).
+- **Scope:** Modul `catalog` (controller, service, repository), skema di `shared`, cache Redis cache-aside dengan single-flight, ETag.
+- **Technical Requirements:** Hanya data `published`; `lessonCount` dihitung tanpa N+1 (`_count`); header cache publik.
+- **Expected Files:** `apps/api/src/modules/catalog/*`, `apps/api/src/infra/cache/*`, `packages/shared/src/schemas/catalog.ts`.
+- **Implementation Instructions:** Kunci cache sesuai `SYSTEM_ARCHITECTURE.md` §8. Field `progress` tidak dimasukkan ke respons publik (diambil dari `/me/progress`).
+- **Testing Requirements:** US-01 AC1 (tingkat API); series draft → 404; request kedua memakai cache (spy repository dipanggil sekali); `If-None-Match` → 304.
+- **Acceptance Criteria:** Test lolos; jumlah query untuk `GET /series` ≤ 2 (dicek dengan Prisma query event di test).
+- **Definition of Done:** DoD global.
+
+### T6.2 — Lesson publik
+- **Status:** [ ]
+- **Depends on:** T6.1
+- **Objective:** `GET /series/{s}/lessons/{l}` dengan visualization, prev/next.
+- **Scope:** Modul `lessons` (bagian publik), cache, skema.
+- **Technical Requirements:** Visualization diurutkan berdasarkan `orderIndex`; prev/next hanya untuk lesson published.
+- **Expected Files:** `apps/api/src/modules/lessons/{lessons.public.controller.ts,lessons.service.ts,lessons.repository.ts}`, `apps/api/src/modules/visualizations/visualizations.repository.ts`.
+- **Implementation Instructions:** Satu query dengan `include` untuk lesson + visualization; prev/next dalam query kedua.
+- **Testing Requirements:** US-02 AC1 dan AC3 (API); lesson draft → 404.
+- **Acceptance Criteria:** Test lolos; p95 lokal < 50 ms pada data `seed:large` (diukur dengan autocannon singkat, dicatat di PR).
+- **Definition of Done:** DoD global.
+
+### T6.3 — API CMS: category, series, lesson
+- **Status:** [ ]
+- **Depends on:** T6.2
+- **Objective:** Endpoint `/admin/categories|series|lessons` beserta publish/archive/reorder (`API_SPECIFICATION.md` §4.5).
+- **Scope:** CRUD, optimistic locking `version`, aturan publish, reorder transaksional, audit log, invalidasi cache Redis, dan panggilan revalidation ke web (klien HTTP dengan secret, retry 3 kali, kegagalan dicatat tanpa menggagalkan publish).
+- **Technical Requirements:** Role `author`/`admin` sesuai tabel; hapus category hanya untuk admin.
+- **Expected Files:** `apps/api/src/modules/{catalog,lessons}/admin/*`, `apps/api/src/modules/revalidation/*`.
+- **Implementation Instructions:** Semua tulis + audit dalam satu transaksi; invalidasi cache dan revalidation dilakukan **setelah** commit.
+- **Testing Requirements:** US-12 AC1 dan AC3 (API); version lama → 409; publish lesson dengan `contentMd` kosong → 422; publish series tanpa lesson published → 422; reorder menghasilkan urutan baru tanpa melanggar constraint; audit log tercatat.
+- **Acceptance Criteria:** Semua test lolos.
+- **Definition of Done:** DoD global.
+
+### T6.4 — API visualization dan visualizer types
+- **Status:** [ ]
+- **Depends on:** T6.3
+- **Objective:** CRUD visualization dengan validasi config dari registry engine.
+- **Scope:** `GET /admin/visualizer-types`, `POST /admin/lessons/{id}/visualizations`, `PATCH`/`DELETE /admin/visualizations/{id}`.
+- **Technical Requirements:** Validasi dengan `plugin.configSchema`; error 422 menyertakan path field; `visualizerVersion` diisi dari plugin; config ≤ 32 KB.
+- **Expected Files:** `apps/api/src/modules/visualizations/*`.
+- **Implementation Instructions:** API mengimpor registry dari `@whipl/visualizer-engine` (tanpa menjalankan generator).
+- **Testing Requirements:** US-12 AC2; type tidak dikenal → 422 `unknown_visualizer`; setiap config default plugin lolos validasi (test iterasi seluruh registry).
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T6.5 — API progress
+- **Status:** [ ]
+- **Depends on:** T6.4
+- **Objective:** `GET /me/progress`, `PUT`/`DELETE /me/progress/{lessonId}`.
+- **Scope:** Modul `progress` dengan aturan status naik-saja.
+- **Technical Requirements:** Upsert `ON CONFLICT`; agregasi per series dalam satu query.
+- **Expected Files:** `apps/api/src/modules/progress/*`.
+- **Implementation Instructions:** `completed` → `in_progress` diabaikan (respons 200 dengan status tetap `completed`).
+- **Testing Requirements:** US-11 AC1; lesson draft → 404; tanpa sesi → 401; tanpa CSRF → 403.
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T6.6 — API snippet
+- **Status:** [ ]
+- **Depends on:** T6.5
+- **Objective:** CRUD `/me/snippets` dengan kuota dan isolasi kepemilikan.
+- **Scope:** Modul `snippets`, cursor pagination, `Idempotency-Key`, dan rate limit tulis.
+- **Technical Requirements:** Batas dari `shared/limits.ts`; kepemilikan dicek di query.
+- **Expected Files:** `apps/api/src/modules/snippets/*`, `apps/api/src/common/pagination/*`, `apps/api/src/common/idempotency/*`.
+- **Implementation Instructions:** Kuota dicek dalam transaksi dengan lock baris user.
+- **Testing Requirements:** US-08 AC1 dan AC2; snippet ke-201 → 422 `quota_exceeded`; 20 POST paralel saat sisa kuota 5 → tepat 5 sukses; POST ganda dengan `Idempotency-Key` sama → satu snippet.
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T6.7 — API pencarian
+- **Status:** [ ]
+- **Depends on:** T6.6
+- **Objective:** `GET /search` dengan full-text search.
+- **Scope:** Modul `search` dengan query `$queryRaw` terparameterisasi, `ts_rank`, `ts_headline` → offset highlight.
+- **Technical Requirements:** Hanya lesson dan series yang published; `q` 2–100 karakter; prefix match untuk kata terakhir.
+- **Expected Files:** `apps/api/src/modules/search/*`.
+- **Implementation Instructions:** Bersihkan `q` lalu bentuk `tsquery` dari token alfanumerik saja.
+- **Testing Requirements:** US-03 AC1; `q` berisi karakter spesial SQL/tsquery (`'`, `&`, `:*`, `!`) tidak menyebabkan error 500; p95 < 300 ms pada `seed:large`.
+- **Acceptance Criteria:** Test lolos; `EXPLAIN` menunjukkan pemakaian index GIN.
+- **Definition of Done:** DoD global.
+
+### T6.8 — API admin pengguna dan audit log
+- **Status:** [ ]
+- **Depends on:** T6.7
+- **Objective:** `/admin/users` dan `/admin/audit-logs`.
+- **Scope:** Daftar dan pencarian pengguna, ubah role/status (dengan pencabutan sesi), aturan `last_admin`, daftar audit log dengan filter, serta endpoint `/me/profile`, `/me/password`, dan `DELETE /me`.
+- **Technical Requirements:** Hanya admin untuk `/admin/users` dan audit; hapus akun memerlukan password.
+- **Expected Files:** `apps/api/src/modules/{admin,users}/*`, `infra/scripts/create-admin.ts` (`pnpm --filter api create-admin`).
+- **Implementation Instructions:** Perubahan role/status dan audit dalam satu transaksi, lalu `revokeAllForUser` setelah commit.
+- **Testing Requirements:** US-14 AC1 dan AC2; hapus akun → progress dan snippet hilang, `audit_logs.actor_id` menjadi NULL; ubah password → sesi lain dicabut.
+- **Acceptance Criteria:** Test lolos; checklist endpoint `API_SPECIFICATION.md` §4 dicentang lengkap di PR.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 7 — Frontend Foundation & Design System
+
+### T7.1 — Design token, komponen UI, layout, i18n, dan tema
+- **Status:** [ ]
+- **Depends on:** T6.8
+- **Objective:** Fondasi visual yang konsisten dan aksesibel.
+- **Scope:** `packages/ui-tokens` (warna, termasuk state sel `PRD.md` §11, spacing, radius, font), Tailwind config, komponen shadcn/ui yang diperlukan (Button, Input, Dialog, Toast, Tabs, DropdownMenu, Tooltip, Skeleton), header/footer/nav, halaman 404/500, `next-intl` (`id.json`), dark mode mengikuti sistem, serta halaman `/about`, `/privacy`, `/terms` (placeholder isi final di T14.3).
+- **Technical Requirements:** WCAG 2.2 AA (kontras dicek); font self-host lewat `next/font`; tanpa string UI hard-coded (rule ESLint `i18next/no-literal-string` atau sejenisnya untuk JSX).
+- **Expected Files:** `packages/ui-tokens/src/*`, `apps/web/tailwind.config.ts`, `apps/web/src/components/{ui,layout}/*`, `apps/web/messages/id.json`, `apps/web/src/app/{not-found.tsx,error.tsx}`.
+- **Implementation Instructions:** Token state sel diekspor sebagai CSS variable dan dipakai oleh player di T8.1. Setiap state juga punya penanda non-warna.
+- **Testing Requirements:** Test komponen dasar; Playwright + axe untuk `/` dan 404 → 0 pelanggaran serious/critical.
+- **Acceptance Criteria:** Test lolos; navigasi lengkap bisa dilakukan dengan keyboard; mode gelap mengikuti `prefers-color-scheme`.
+- **Definition of Done:** DoD global.
+
+### T7.2 — API client, data fetching, dan error handling web
+- **Status:** [ ]
+- **Depends on:** T7.1
+- **Objective:** Satu jalur aman untuk semua komunikasi web ↔ API.
+- **Scope:** `api-client.ts` (fetch wrapper: CSRF token otomatis, parsing problem+json menjadi `ApiError`, `credentials: 'include'`), helper server-side (`serverFetch` ke `API_INTERNAL_URL` dengan tag cache), TanStack Query provider + query key factory, Sentry browser, dan toast error global.
+- **Technical Requirements:** Validasi respons dengan skema zod dari `shared` di mode dev/test; token CSRF di-cache di memori dan di-refresh saat 403 `csrf_invalid` (sekali retry).
+- **Expected Files:** `apps/web/src/lib/{api-client.ts,server-fetch.ts,query-client.ts,sentry.ts}`.
+- **Implementation Instructions:** Tidak ada komponen yang memanggil `fetch` langsung (aturan lint).
+- **Testing Requirements:** Unit dengan MSW: retry CSRF; mapping 422 ke error field form; 401 memicu redirect ke login di halaman privat.
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T7.3 — Halaman auth dan UX sesi
+- **Status:** [ ]
+- **Depends on:** T7.2
+- **Objective:** Register, login, lupa dan reset password lewat UI.
+- **Scope:** Halaman `(auth)/*`, form react-hook-form + zod dari `shared`, menu akun di header, `middleware.ts` (redirect `/me`, `/studio` jika tidak ada cookie; set nonce CSP, diselesaikan di T11.2).
+- **Technical Requirements:** Pesan error generik sesuai spesifikasi; tombol submit terkunci saat request berjalan; tanpa autofill yang tidak aman (atribut `autocomplete` yang benar).
+- **Expected Files:** `apps/web/src/app/(auth)/*`, `apps/web/src/features/auth/*`, `apps/web/src/middleware.ts`.
+- **Implementation Instructions:** Setelah login, arahkan ke `?next=` hanya jika berupa path relatif internal (cegah open redirect).
+- **Testing Requirements:** Playwright: register → logout → login → lupa password (ambil link dari Mailpit) → reset → login dengan password baru; `?next=https://evil.com` diabaikan.
+- **Acceptance Criteria:** Alur E2E lolos di Chromium, Firefox, dan WebKit.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 8 — Player & Learning Content
+
+### T8.1 — Komponen player
+- **Status:** [ ]
+- **Depends on:** T7.3
+- **Objective:** Player yang memutar `Trace` apa pun (`PRD.md` FR-03).
+- **Scope:** `Player`, `GridView`, `CodePanel`, `VarsPanel`, `NarrationPanel`, `ConsolePanel`, `Controls` (step, play/pause, speed, scrubber, shortcut), store Zustand, dan halaman dev `/dev/player` (hanya di non-production) yang memuat fixture trace.
+- **Technical Requirements:** NFR-03 (2.000 frame, 60 fps); aksesibilitas grid (`SYSTEM_ARCHITECTURE.md` §6); `prefers-reduced-motion`; responsif hingga 360 px.
+- **Expected Files:** `apps/web/src/components/player/*`, `apps/web/src/stores/player.ts`, `apps/web/src/app/dev/player/page.tsx`.
+- **Implementation Instructions:** Komponen hanya bergantung pada `Trace` dari `@whipl/visualizer-engine`. Grid di-*memoize* per `GridSnapshot`.
+- **Testing Requirements:** Test komponen (step, play sampai akhir, shortcut); Playwright performance: memutar 2.000 frame tanpa long task > 50 ms; axe di `/dev/player`.
+- **Acceptance Criteria:** US-04 AC1, AC2, dan AC4 lolos di `/dev/player` dengan trace `morph.erosion`.
+- **Definition of Done:** DoD global.
+
+### T8.2 — Panel input dan parameter
+- **Status:** [ ]
+- **Depends on:** T8.1
+- **Objective:** Pengguna bisa mengedit input dan parameter visualizer bawaan.
+- **Scope:** `MatrixEditor` (edit angka/toggle biner, acak, reset, ubah ukuran), `KernelEditor`, `SEEditor`, dan form parameter otomatis dari JSON Schema (`@rjsf/core` atau generator ringan buatan sendiri); validasi dengan `configSchema` plugin; menjalankan plugin di client (`runPlugin`) setiap kali input valid berubah.
+- **Technical Requirements:** Validasi sesuai `PRD.md` FR-03; generator plugin dijalankan di Web Worker kecil jika jumlah frame > 1.000 agar UI tidak tersendat.
+- **Expected Files:** `apps/web/src/components/player/params/*`, `apps/web/src/features/visualizer/useBuiltinTrace.ts`.
+- **Implementation Instructions:** Ubah input → reset ke langkah 0.
+- **Testing Requirements:** US-05 AC1 dan AC2 (komponen + Playwright).
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T8.3 — Halaman katalog dan series
+- **Status:** [ ]
+- **Depends on:** T8.2
+- **Objective:** `/`, `/series`, `/series/[slug]` (`PRD.md` FR-01).
+- **Scope:** Server Component dengan ISR dan tag cache, progress pengguna diambil di client lewat `/me/progress` (tidak membuat halaman menjadi dinamis), skeleton, metadata SEO (title, description, Open Graph), dan `sitemap.xml` + `robots.txt`.
+- **Technical Requirements:** NFR-01; tanpa CLS dari progress (ruang progress dicadangkan sejak awal).
+- **Expected Files:** `apps/web/src/app/(public)/{page.tsx,series/page.tsx,series/[seriesSlug]/page.tsx}`, `apps/web/src/features/catalog/*`, `apps/web/src/app/{sitemap.ts,robots.ts}`.
+- **Implementation Instructions:** `generateStaticParams` untuk series yang published.
+- **Testing Requirements:** US-01 AC1 dan AC2 (E2E); Lighthouse lokal performance ≥ 90.
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T8.4 — Halaman lesson, MarkdownRenderer, dan revalidation
+- **Status:** [ ]
+- **Depends on:** T8.3
+- **Objective:** `/series/[s]/[l]` lengkap dengan konten, visualizer, prev/next, dan tombol "Tandai selesai" (`PRD.md` FR-02, FR-06).
+- **Scope:** `MarkdownRenderer` aman (`SECURITY_GUIDELINES.md` §7), KaTeX, mount visualizer berdasarkan `visualizerType` (lazy import per group plugin), fallback visualizer tidak dikenal, status `in_progress` otomatis, route `POST /api/revalidate` (secret, tag/path), dan tombol "Coba tulis sendiri" (menuju Playground; template diisi di T9.4).
+- **Technical Requirements:** Konten tetap terbaca tanpa JavaScript; layout desktop/mobile sesuai `PRD.md` §11.
+- **Expected Files:** `apps/web/src/app/(public)/series/[seriesSlug]/[lessonSlug]/page.tsx`, `apps/web/src/components/markdown/MarkdownRenderer.tsx`, `apps/web/src/features/lesson/*`, `apps/web/src/app/api/revalidate/route.ts`.
+- **Implementation Instructions:** Bandingkan secret revalidate dengan perbandingan constant-time.
+- **Testing Requirements:** US-02 AC1–AC3 (E2E; AC2 memakai lesson uji berisi `<script>`); test unit MarkdownRenderer dengan payload XSS umum (`javascript:` link, `onerror`, `<iframe>`); revalidate tanpa secret → 401; publish lesson di API → halaman berubah ≤ 60 detik (E2E di stack Compose).
+- **Acceptance Criteria:** Test lolos; US-11 AC1 lolos lewat UI.
+- **Definition of Done:** DoD global.
+
+### T8.5 — Halaman pencarian
+- **Status:** [ ]
+- **Depends on:** T8.4
+- **Objective:** `/search?q=` (`PRD.md` FR-10).
+- **Scope:** Input pencarian di header (debounce 300 ms), halaman hasil dengan highlight dari offset (tanpa HTML dari server), dan empty state.
+- **Technical Requirements:** Hasil dirender sebagai teks; navigasi hasil dengan keyboard.
+- **Expected Files:** `apps/web/src/app/(public)/search/page.tsx`, `apps/web/src/features/search/*`.
+- **Implementation Instructions:** Query string sinkron dengan URL.
+- **Testing Requirements:** US-03 AC1 (E2E); `q` berisi `<img src=x onerror=alert(1)>` tidak dieksekusi.
+- **Acceptance Criteria:** Test lolos; **phase gate**: US-01 sampai US-06 lolos E2E.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 9 — Playground
+
+### T9.1 — Python worker dan pemuatan Pyodide
+- **Status:** [ ]
+- **Depends on:** T8.5
+- **Objective:** Pyodide + NumPy berjalan di Web Worker dari aset self-hosted, sesuai CSP.
+- **Scope:** `python.worker.ts` (init, protokol pesan `init`/`run`/`result`/`progress`), script `upload-pyodide.sh` + `pyodide-manifest.json` (versi + hash), penyajian lokal di dev (`public/pyodide/` diabaikan Git, diunduh oleh script `pnpm pyodide:fetch`), progress unduhan (byte), dan **verifikasi CSP**: tentukan apakah cukup `'wasm-unsafe-eval'` atau perlu `'unsafe-eval'` khusus worker.
+- **Technical Requirements:** Versi Pyodide dikunci; `loadPackage('numpy')` dari path sendiri; worker dibuat ulang setelah `terminate()`.
+- **Expected Files:** `apps/web/src/workers/python.worker.ts`, `packages/python-tracer/{pyodide-manifest.json,src/protocol.ts}`, `infra/scripts/{upload-pyodide.sh,fetch-pyodide.mjs}`.
+- **Implementation Instructions:** Hasil verifikasi CSP dicatat di ADR baru `0006-pyodide-csp.md`.
+- **Testing Requirements:** Playwright: worker siap, `import numpy; numpy.__version__` mengembalikan string; tidak ada pelanggaran CSP di console; request jaringan hanya ke origin sendiri.
+- **Acceptance Criteria:** Test lolos di Chromium, Firefox, dan WebKit; ADR-0006 ada.
+- **Definition of Done:** DoD global.
+
+### T9.2 — Tracer Python
+- **Status:** [ ]
+- **Depends on:** T9.1
+- **Objective:** Merekam eksekusi kode pengguna menjadi `Trace` sesuai protokol (`SYSTEM_ARCHITECTURE.md` §5.4).
+- **Scope:** `tracer.py` (settrace, snapshot, deteksi view/window, `written`, `current`, stdout, batas langkah, error mapping ke baris pengguna), adaptor TS yang memvalidasi output dengan skema `Trace`, dan benchmark.
+- **Technical Requirements:** Hanya frame `<whipl>`; snapshot grid untuk ≤ 400 elemen; nilai bool → 0/1 dengan `dtype: 'bool'`; float dibulatkan 3 desimal untuk tampilan; traceback dipotong ke baris pengguna.
+- **Expected Files:** `packages/python-tracer/tracer.py`, `packages/python-tracer/tests/test_tracer.py` (pytest + CPython + NumPy di CI), `packages/python-tracer/src/adapter.ts`.
+- **Implementation Instructions:** Logika tracer harus berjalan identik di CPython (untuk test cepat) dan di Pyodide (untuk E2E). Tambahkan job `python-test` di CI (setup Python + pip install numpy pytest).
+- **Testing Requirements:** pytest untuk US-07 AC1–AC3 dan AC6 (setara level data), batas langkah, view dengan stride berbeda (tidak ditandai window), array 30×30 → summary, dan exception di dalam fungsi; benchmark konvolusi manual 5×5 → < 2 s di Pyodide (Playwright, dicatat).
+- **Acceptance Criteria:** Semua test lolos; benchmark sesuai target FR-04.
+- **Definition of Done:** DoD global.
+
+### T9.3 — UI Playground
+- **Status:** [ ]
+- **Depends on:** T9.2
+- **Objective:** Halaman `/playground` sesuai `PRD.md` FR-04.
+- **Scope:** Editor CodeMirror 6 (Python, tab = 4 spasi, penanda error per baris), tombol Run & Visualize, timer 5 detik + terminate + recreate worker, status loading Pyodide, player (reuse T8.1) + panel konsol, pesan error/limit/timeout, info batasan, dan contoh kode bawaan yang netral (bukan solusi lesson, mis. menjumlahkan tiap baris matriks).
+- **Technical Requirements:** Code-splitting: Pyodide dan CodeMirror hanya dimuat di route ini; draft editor disimpan di `localStorage` (try/catch).
+- **Expected Files:** `apps/web/src/app/playground/page.tsx`, `apps/web/src/features/playground/*`, `apps/web/src/components/editor/*`.
+- **Implementation Instructions:** Kirim kode ke worker sebagai string; jangan pernah mengevaluasi kode di main thread.
+- **Testing Requirements:** US-07 AC1–AC6 (E2E, termasuk AC4 `while True: pass` → pesan timeout ≤ 6 s lalu Run berikutnya berhasil tanpa reload).
+- **Acceptance Criteria:** Test lolos di tiga browser.
+- **Definition of Done:** DoD global.
+
+### T9.4 — Snippet di Playground dan integrasi lesson
+- **Status:** [ ]
+- **Depends on:** T9.3
+- **Objective:** Menyimpan, membuka, dan mengelola snippet; Playground dibuka dari lesson dengan template.
+- **Scope:** Dialog Save (judul), `/playground?snippet=id`, halaman `/me/snippets` (daftar cursor, ganti nama, hapus dengan konfirmasi), dan template dari lesson (`?lesson=<id>`: berisi deklarasi matriks input lesson + komentar tujuan, **tanpa solusi**).
+- **Technical Requirements:** Pengguna anonim yang menekan Save diarahkan ke login dengan draft tetap tersimpan lokal.
+- **Expected Files:** `apps/web/src/features/snippets/*`, `apps/web/src/app/me/snippets/page.tsx`.
+- **Implementation Instructions:** Template dibentuk dari `config` visualization pertama lesson (fungsi `toPythonTemplate` per plugin, opsional; fallback template generik).
+- **Testing Requirements:** US-08 AC1 (E2E); snippet dibuka kembali identik byte-per-byte; kuota penuh menampilkan pesan.
+- **Acceptance Criteria:** Test lolos; **phase gate**: US-07 dan US-08 lolos.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 10 — User Features & Studio (CMS)
+
+### T10.1 — Dashboard dan progress
+- **Status:** [ ]
+- **Depends on:** T9.4
+- **Objective:** `/me` menampilkan progress per series dan tombol "Lanjutkan" ke lesson terakhir.
+- **Scope:** Halaman dashboard, komponen progress bar (aksesibel, `role="progressbar"`), optimistic update tombol "Tandai selesai" dengan rollback.
+- **Technical Requirements:** SSR dinamis dengan cek sesi; `no-store`.
+- **Expected Files:** `apps/web/src/app/me/page.tsx`, `apps/web/src/features/progress/*`.
+- **Implementation Instructions:** Gagal menyimpan → toast + retry (`PRD.md` FR-06).
+- **Testing Requirements:** US-11 (E2E); simulasi API 500 → status di-rollback.
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T10.2 — Pengaturan akun
+- **Status:** [ ]
+- **Depends on:** T10.1
+- **Objective:** `/me/settings`: ubah nama, ubah password, logout semua perangkat, dan hapus akun.
+- **Scope:** Form + dialog konfirmasi hapus akun (ketik ulang email + password).
+- **Technical Requirements:** Setelah hapus akun → sesi hilang dan diarahkan ke beranda.
+- **Expected Files:** `apps/web/src/app/me/settings/page.tsx`, `apps/web/src/features/account/*`.
+- **Implementation Instructions:** Gunakan endpoint `/me/profile`, `/me/password`, `/auth/logout-all`, dan `DELETE /me`.
+- **Testing Requirements:** E2E: ubah password → sesi di context browser kedua ter-logout; hapus akun → login gagal.
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T10.3 — Studio: series dan lesson
+- **Status:** [ ]
+- **Depends on:** T10.2
+- **Objective:** Author mengelola category, series, dan lesson lewat UI (`PRD.md` FR-08).
+- **Scope:** Layout `/studio` (hanya author/admin, cek di server via `/auth/me`), tabel series/lesson dengan filter status, form create/edit, editor Markdown + preview (MarkdownRenderer yang sama), drag-and-drop reorder (`@dnd-kit`), publish/archive, dan penanganan 409 `version_conflict` (tampilkan dialog muat ulang).
+- **Technical Requirements:** Studio tidak di-cache dan tidak diindeks (`noindex`).
+- **Expected Files:** `apps/web/src/app/studio/{layout.tsx,page.tsx,categories/*,series/*,lessons/[id]/*}`, `apps/web/src/features/studio/*`.
+- **Implementation Instructions:** Peringatan "perubahan belum disimpan" saat meninggalkan editor.
+- **Testing Requirements:** US-12 AC1 dan AC3 (E2E); US-13 AC1 (learner membuka `/studio` → dialihkan); konflik dua tab → dialog muncul.
+- **Acceptance Criteria:** Test lolos.
+- **Definition of Done:** DoD global.
+
+### T10.4 — Studio: konfigurasi visualization
+- **Status:** [ ]
+- **Depends on:** T10.3
+- **Objective:** Author menambah dan mengonfigurasi visualization dengan pratinjau langsung.
+- **Scope:** Pemilih visualizer type dari `/admin/visualizer-types`, form otomatis dari JSON Schema + editor matriks dari T8.2, pratinjau player langsung, serta penampilan error 422 per field.
+- **Technical Requirements:** Validasi client dengan skema yang sama sebelum dikirim.
+- **Expected Files:** `apps/web/src/features/studio/visualizations/*`.
+- **Implementation Instructions:** Reuse komponen params dan player; tidak ada duplikasi logika validasi.
+- **Testing Requirements:** US-12 AC2 (E2E); visualization baru tampil di lesson publik setelah publish.
+- **Acceptance Criteria:** Test lolos; objektif O3 dibuktikan dengan E2E "buat series baru → lesson → visualization → publish → tampil publik" tanpa deploy.
+- **Definition of Done:** DoD global.
+
+### T10.5 — Studio: pengguna dan audit log (admin)
+- **Status:** [ ]
+- **Depends on:** T10.4
+- **Objective:** `/studio/users` dan `/studio/audit-logs` (`PRD.md` FR-09).
+- **Scope:** Tabel pengguna (cari, filter role, ubah role/status dengan konfirmasi) dan tabel audit log (filter, cursor pagination, detail metadata JSON dirender sebagai teks).
+- **Technical Requirements:** Hanya admin; author yang membuka diarahkan ke `/studio`.
+- **Expected Files:** `apps/web/src/app/studio/{users,audit-logs}/*`.
+- **Implementation Instructions:** Tampilkan pesan `last_admin` dengan jelas.
+- **Testing Requirements:** US-14 (E2E).
+- **Acceptance Criteria:** Test lolos; **phase gate**: US-11, US-12, US-14 lolos.
+- **Definition of Done:** DoD global.
+
+---
+
+## Phase 11 — Hardening & Security Testing
+
+### T11.1 — Matriks otorisasi otomatis
+- **Status:** [ ]
+- **Depends on:** T10.5
+- **Objective:** Membuktikan setiap endpoint menegakkan akses dengan benar.
+- **Scope:** Test integrasi yang dibangkitkan dari daftar route: untuk setiap endpoint × {anonim, learner, author, admin, pemilik lain} → status yang diharapkan dari tabel di `apps/api/test/security/access-matrix.ts`; CSRF wajib untuk semua method tulis.
+- **Technical Requirements:** Test gagal jika ada route baru yang belum masuk matriks.
+- **Expected Files:** `apps/api/test/security/{access-matrix.ts,access-matrix.int-spec.ts}`.
+- **Implementation Instructions:** Matriks ditulis manual (bukan diturunkan dari dekorator) agar benar-benar menjadi pemeriksaan independen.
+- **Testing Requirements:** Matriks itu sendiri.
+- **Acceptance Criteria:** 100% route tercakup dan lolos.
+- **Definition of Done:** DoD global.
+
+### T11.2 — CSP dan header keamanan
+- **Status:** [ ]
+- **Depends on:** T11.1
+- **Objective:** CSP ketat (`SECURITY_GUIDELINES.md` §7) berjalan tanpa merusak fitur.
+- **Scope:** Nonce di `middleware.ts`, CSP khusus worker (hasil ADR-0006), endpoint `report-to`/`report-uri` (`/api/v1/telemetry/csp`, dengan rate limit), mode Report-Only lewat flag `CSP_REPORT_ONLY=true` selama pengujian awal, dan test header.
+- **Technical Requirements:** Halaman ISR tetap bekerja (lihat risiko di `IMPLEMENTATION_ROADMAP.md` §5).
+- **Expected Files:** `apps/web/src/middleware.ts`, `apps/web/next.config.ts` (headers), `apps/api/src/modules/telemetry/*`.
+- **Implementation Instructions:** Ikuti panduan CSP Next.js versi yang dipakai; catat pendekatan akhirnya di ADR-0007.
+- **Testing Requirements:** Playwright: tidak ada pelanggaran CSP di semua halaman utama (listener `securitypolicyviolation`); inline `<script>` yang disuntikkan lewat konten tidak dieksekusi; securityheaders-style check script → semua header ada.
+- **Acceptance Criteria:** Test lolos di tiga browser.
+- **Definition of Done:** DoD global.
+
+### T11.3 — Suite E2E lengkap dan aksesibilitas
+- **Status:** [ ]
+- **Depends on:** T11.2
+- **Objective:** Setiap acceptance criteria di `PRD.md` §8 dipetakan ke test.
+- **Scope:** Lengkapi test yang belum ada; file `tests/e2e/TRACEABILITY.md` (US/AC → file test); axe di semua halaman; uji viewport 360 px.
+- **Technical Requirements:** Test paralel dan stabil (retry 0 di lokal, maks. 1 di CI).
+- **Expected Files:** `tests/e2e/**`, `tests/e2e/TRACEABILITY.md`.
+- **Implementation Instructions:** Gunakan fixture login lewat API (bukan UI) untuk kecepatan, kecuali test alur login itu sendiri.
+- **Testing Requirements:** Seluruh suite.
+- **Acceptance Criteria:** 100% AC punya test; 0 pelanggaran axe serious/critical; suite stabil 3 run berturut-turut.
+- **Definition of Done:** DoD global.
+
+### T11.4 — DAST dan gerbang keamanan CI
+- **Status:** [ ]
+- **Depends on:** T11.3
+- **Objective:** Pemeriksaan keamanan otomatis yang memblokir rilis bermasalah.
+- **Scope:** ZAP baseline terhadap stack Compose di CI, aturan ZAP yang di-*tune* (`tests/security/zap-rules.tsv`), Trivy filesystem, dan dokumentasi proses triage.
+- **Technical Requirements:** Gagal pada temuan High; Medium harus di-*triage* dengan alasan tertulis.
+- **Expected Files:** `.github/workflows/security.yml`, `tests/security/*`, `docs/runbooks/security-triage.md`.
+- **Implementation Instructions:** Di T13.4, ZAP dipindahkan ke workflow release (stack production-like di CI).
+- **Testing Requirements:** Workflow dijalankan.
+- **Acceptance Criteria:** 0 temuan High; laporan tersimpan sebagai artifact CI.
+- **Definition of Done:** DoD global; **phase gate**.
+
+---
+
+## Phase 12 — Performance Optimization
+
+### T12.1 — Budget performa frontend
+- **Status:** [ ]
+- **Depends on:** T11.4
+- **Objective:** Memenuhi NFR-01 dan budget bundle.
+- **Scope:** `size-limit` (JS awal halaman lesson ≤ 170 KB gzip), Lighthouse CI (beranda, series, lesson, playground sebelum Run), optimasi (dynamic import plugin per group, preload font, gambar), dan pelaporan Web Vitals (`/telemetry/vitals`).
+- **Technical Requirements:** Lighthouse performance ≥ 90 dan accessibility ≥ 95 (mobile preset).
+- **Expected Files:** `.size-limit.json`, `lighthouserc.json`, update `ci.yml`.
+- **Implementation Instructions:** Gunakan `@next/bundle-analyzer` untuk menemukan dependency besar; laporan sebelum/sesudah dicatat di PR.
+- **Testing Requirements:** CI menjalankan size-limit dan Lighthouse CI.
+- **Acceptance Criteria:** Semua budget terpenuhi.
+- **Definition of Done:** DoD global.
+
+### T12.2 — Performa database dan cache
+- **Status:** [ ]
+- **Depends on:** T12.1
+- **Objective:** Query efisien pada data besar.
+- **Scope:** Jalankan `seed:large`, `EXPLAIN ANALYZE` untuk semua query repository (daftar di `docs/reports/query-plan-<tanggal>.md`), tambah atau ubah index bila perlu (lewat migrasi), dan verifikasi hit rate cache Redis.
+- **Technical Requirements:** Aturan `DATABASE_DESIGN.md` §4 (tanpa seq scan di tabel besar).
+- **Expected Files:** `docs/reports/query-plan-*.md`, migrasi baru bila ada.
+- **Implementation Instructions:** Aktifkan `pg_stat_statements` di dev untuk menemukan query terlambat.
+- **Testing Requirements:** Benchmark autocannon endpoint baca utama.
+- **Acceptance Criteria:** p95 lokal < 50 ms untuk endpoint baca; laporan tersimpan.
+- **Definition of Done:** DoD global.
+
+### T12.3 — Load test
+- **Status:** [ ]
+- **Depends on:** T12.2
+- **Objective:** Membuktikan NFR-02 dan NFR-04.
+- **Scope:** Skenario k6: (a) browsing anonim (katalog → lesson), (b) pengguna login (progress + snippet), (c) spike 5× selama 1 menit, (d) soak 30 menit; threshold k6 sesuai NFR. Dijalankan terhadap stack production-like lokal (Compose dengan 2 replika api/web di balik Nginx).
+- **Technical Requirements:** Akun uji dibuat dengan script, bukan lewat endpoint register (agar tidak terkena rate limit); rate limit IP diberi pengecualian khusus untuk IP load generator **hanya bila `LOADTEST_ALLOW_IP` di-set** (tidak pernah di build rilis).
+- **Expected Files:** `tests/load/{browse.js,auth-user.js,spike.js,soak.js,README.md}`, `docs/reports/load-test-<tanggal>.md`.
+- **Implementation Instructions:** Catat bottleneck dan tindakan tuning (ukuran pool, jumlah replika).
+- **Testing Requirements:** Skenario di atas.
+- **Acceptance Criteria:** 200 RPS dengan error < 0,1%, p95 baca < 200 ms, p95 tulis < 400 ms; tidak ada memory leak pada soak (RSS stabil ±10%).
+- **Definition of Done:** DoD global; **phase gate**.
+
+---
+
+## Phase 13 — CI/CD & Deployment Lokal (production-like)
+
+> **Target saat ini: lokal saja, tanpa domain dan tanpa cloud.** "Production" berarti stack production-like yang berjalan di laptop lewat Docker Compose, diakses di `https://whipl.localhost`. Task cloud ada di **Lampiran C** dan **tidak dikerjakan** tanpa izin pemilik.
+
+### T13.1 — Build dan scan image di CI
+- **Status:** [ ]
+- **Depends on:** T12.3
+- **Objective:** Image rilis yang terverifikasi dan bisa ditelusuri, dibangun di CI.
+- **Scope:** Workflow reusable: build image web dan api (amd64), Trivy (gagal pada high/critical), SBOM CycloneDX sebagai artifact CI. Push ke GHCR **opsional** dan dikendalikan input workflow `push: false` (default).
+- **Technical Requirements:** Cache layer Buildx (GHA cache); tag `whipl-<app>:<git-sha>`; `permissions: packages: write` hanya bila `push: true`.
+- **Expected Files:** `.github/workflows/build-images.yml`.
+- **Implementation Instructions:** Workflow dipanggil oleh `release.yml` (T13.4).
+- **Testing Requirements:** Jalankan workflow di branch uji.
+- **Acceptance Criteria:** Build sukses; laporan Trivy dan SBOM tersedia sebagai artifact.
+- **Definition of Done:** DoD global.
+
+### T13.2 — Stack production-like lokal
+- **Status:** [ ]
+- **Depends on:** T13.1
+- **Objective:** Menjalankan Whipl di laptop dengan topologi yang sama seperti production: Nginx + TLS + 2 replika web + 2 replika api + worker + PostgreSQL + Redis.
+- **Scope:** `compose.edge.yml` (nginx), `compose.app.yml` (blue/green project), `compose.data.yml` (postgres 17, redis 7, mailpit), sertifikat lokal dengan **mkcert** untuk `whipl.localhost`, Nginx mode lokal (blok allowlist/real-IP Cloudflare dimatikan lewat variabel template, HSTS dimatikan), penyajian Pyodide dari Nginx di path `/pyodide/`, role DB (`roles.sql`), dan script `pnpm local:up`, `local:down`, `local:logs`.
+- **Technical Requirements:** Data PostgreSQL di volume bernama; container dengan hardening yang sama seperti production (`DEPLOYMENT_GUIDE.md` §4); `.env.local-prod` dibuat dari `.env.example` oleh script `infra/scripts/init-local-env.sh` (membuat secret acak, tidak di-commit).
+- **Expected Files:** `infra/compose/{compose.edge.yml,compose.app.yml,compose.data.yml}`, `infra/scripts/{init-local-env.sh,local-certs.sh}`, `infra/nginx/conf.d/whipl.local.conf`, `docs/runbooks/local-setup.md`.
+- **Implementation Instructions:** `whipl.localhost` otomatis mengarah ke 127.0.0.1 di browser modern; tetap dokumentasikan entri `/etc/hosts` sebagai cadangan. Cookie `__Host-` bekerja karena koneksinya HTTPS.
+- **Testing Requirements:** `pnpm local:up` dari kondisi bersih; buka `https://whipl.localhost` tanpa peringatan sertifikat; jalankan smoke test (T13.3) dan suite E2E terhadap stack ini.
+- **Acceptance Criteria:** (1) Semua container `healthy`; (2) E2E lolos terhadap `https://whipl.localhost`; (3) mematikan satu replika api tidak menyebabkan request gagal; (4) `shellcheck` bersih untuk semua script.
+- **Definition of Done:** DoD global.
+
+### T13.3 — Script deploy blue-green dan rollback (lokal)
+- **Status:** [ ]
+- **Depends on:** T13.2
+- **Objective:** Mekanisme deploy tanpa downtime dan rollback cepat, dibuktikan di stack lokal (`DEPLOYMENT_GUIDE.md` §7–8). Script yang sama nanti dipakai di cloud.
+- **Scope:** `deploy.sh <tag>`, `switch.sh <warna>`, `smoke.sh <base-url>`, `migrate.sh`.
+- **Technical Requirements:** `set -euo pipefail`; log setiap langkah; gagal di langkah mana pun → warna aktif tidak berubah; target host dan base URL diambil dari argumen/env (tidak hard-code `localhost`).
+- **Expected Files:** `infra/scripts/{deploy.sh,switch.sh,smoke.sh,migrate.sh}`.
+- **Implementation Instructions:** Image dibangun lokal dengan tag SHA (`pnpm local:build`).
+- **Testing Requirements:** Deploy versi A → deploy versi B sambil k6 mengirim traffic konstan → 0 request gagal; deploy versi yang health-nya sengaja gagal → dibatalkan dan A tetap aktif; `switch.sh` mengembalikan dalam < 10 detik.
+- **Acceptance Criteria:** Ketiga skenario lolos dan hasilnya dicatat di `docs/reports/deploy-test-<tanggal>.md`.
+- **Definition of Done:** DoD global.
+
+### T13.4 — Workflow release (CI)
+- **Status:** [ ]
+- **Depends on:** T13.3
+- **Objective:** Setiap tag rilis terverifikasi otomatis di lingkungan production-like.
+- **Scope:** `release.yml` dipicu tag `v*`: build image (T13.1) → menjalankan stack production-like di runner CI (Compose, sertifikat self-signed, `smoke.sh` dengan `--insecure`) → migrasi → E2E → ZAP baseline (memindahkan target ZAP dari T11.4) → membuat GitHub Release berisi changelog, laporan Trivy, dan SBOM.
+- **Technical Requirements:** Tidak ada SSH maupun deploy ke server; tidak ada secret production.
+- **Expected Files:** `.github/workflows/release.yml`.
+- **Implementation Instructions:** Gunakan ulang file Compose dari T13.2 dengan override khusus CI (`compose.ci.yml`).
+- **Testing Requirements:** Push tag `v0.1.0`.
+- **Acceptance Criteria:** Workflow sukses end-to-end dan GitHub Release terbentuk.
+- **Definition of Done:** DoD global.
+
+### T13.5 — Backup dan restore drill (lokal)
+- **Status:** [ ]
+- **Depends on:** T13.4
+- **Objective:** Membuktikan data bisa dipulihkan (NFR-06 versi lokal).
+- **Scope:** `backup.sh` (`pg_dump -Fc` dari container postgres → enkripsi `age` → folder `./backups/` yang diabaikan Git, rotasi 14 file), `restore.sh` (ke database baru `whipl_restore` lalu verifikasi), `verify-backup.sh`, runbook, dan drill pertama.
+- **Technical Requirements:** Private key `age` disimpan di luar repo (mis. `~/.config/whipl/age.key`); script menolak jalan bila key publik tidak ada.
+- **Expected Files:** `infra/scripts/{backup.sh,restore.sh,verify-backup.sh}`, `docs/runbooks/{restore.md,restore-log.md}`.
+- **Implementation Instructions:** Sediakan `pnpm local:backup` dan `pnpm local:restore <file>`.
+- **Testing Requirements:** Backup → hapus data uji → restore → jumlah baris users/series/lessons sama dengan sebelum dihapus → E2E lolos.
+- **Acceptance Criteria:** Drill sukses dan tercatat di `restore-log.md` beserta durasinya.
+- **Definition of Done:** DoD global; **phase gate**.
+
+---
+
+## Phase 14 — Monitoring & Readiness (lokal)
+
+### T14.1 — Stack observability lokal
+- **Status:** [ ]
+- **Depends on:** T13.5
+- **Objective:** Metrik, log, dan dashboard yang bisa dipakai untuk debugging dan latihan menangani insiden.
+- **Scope:** `compose.ops.yml`: Prometheus (scrape api, nginx-exporter, node-exporter/cAdvisor), Loki + promtail, Grafana (port 3001, login admin dari env), dan dashboard sebagai JSON di repo (Overview RED, API per route, Nginx, container, DB, Web Vitals).
+- **Technical Requirements:** Grafana hanya listen di `127.0.0.1`; retensi Prometheus 7 hari dan Loki 7 hari (lokal).
+- **Expected Files:** `infra/compose/compose.ops.yml`, `infra/observability/{prometheus.yml,promtail.yml,loki.yml,dashboards/*.json,provisioning/*}`.
+- **Implementation Instructions:** Dashboard dan datasource di-*provision* otomatis saat container start (tanpa klik manual).
+- **Testing Requirements:** Request uji dengan `X-Request-Id` tertentu dapat ditemukan di Loki; panel RED menampilkan data saat k6 berjalan.
+- **Acceptance Criteria:** Semua dashboard menampilkan data dari stack lokal.
+- **Definition of Done:** DoD global.
+
+### T14.2 — Alert dan pelacakan error
+- **Status:** [ ]
+- **Depends on:** T14.1
+- **Objective:** Masalah terdeteksi otomatis.
+- **Scope:** Alert rules Grafana (`SYSTEM_ARCHITECTURE.md` §9.3, tanpa alert backup offsite) dengan notifikasi ke email lewat Mailpit (dan Telegram opsional), Prometheus **blackbox exporter** sebagai pengganti uptime monitor eksternal, serta Sentry **opsional** (DSN kosong = nonaktif tanpa error).
+- **Technical Requirements:** Setiap alert punya link runbook di anotasinya.
+- **Expected Files:** `infra/observability/alerts/*.yml`, `docs/runbooks/alerts/*.md`.
+- **Implementation Instructions:** Picu 5xx buatan lewat route uji yang hanya aktif bila `ENABLE_FAULT_INJECTION=true` (tidak pernah di build rilis).
+- **Testing Requirements:** Setiap alert diuji minimal sekali.
+- **Acceptance Criteria:** Notifikasi semua alert uji muncul di Mailpit.
+- **Definition of Done:** DoD global.
+
+### T14.3 — Runbook dan readiness lokal
+- **Status:** [ ]
+- **Depends on:** T14.2
+- **Objective:** Sistem lokal lengkap, terdokumentasi, dan siap dipindah ke cloud kapan pun.
+- **Scope:** Runbook (setup lokal, deploy, rollback, restore, insiden, rotasi secret), halaman Privacy & Terms versi draft, akun admin awal lewat `create-admin`, dan checklist readiness lokal (`DEPLOYMENT_GUIDE.md` §11).
+- **Technical Requirements:** Tidak ada nilai yang hard-code ke `localhost` di kode aplikasi (semua lewat env), sehingga pindah ke cloud hanya mengubah konfigurasi.
+- **Expected Files:** `docs/runbooks/*.md`, `apps/web/src/app/(public)/{privacy,terms}/page.tsx`.
+- **Implementation Instructions:** Jalankan `grep -rn "localhost" apps packages` untuk memastikan hanya ada di file test/config dev.
+- **Testing Requirements:** Walkthrough runbook dari mesin bersih: clone → `pnpm local:up` → aplikasi jalan dalam < 30 menit.
+- **Acceptance Criteria:** Semua item checklist readiness lokal dicentang dengan bukti.
+- **Definition of Done:** DoD global; rilis `v1.0.0` (lokal).
+
+---
+
+## Lampiran C — Migrasi ke Cloud (DITUNDA)
+
+> **Jangan dikerjakan** sampai pemilik proyek secara eksplisit meminta. Bagian ini mencatat pekerjaan yang dibutuhkan saat Whipl dipindah ke domain dan cloud. Detail teknis tetap mengacu ke `DEPLOYMENT_GUIDE.md` §12.
+
+| ID | Task | Ringkasan |
+|---|---|---|
+| C1 | Domain & Cloudflare | Daftar domain, nameserver ke Cloudflare, SSL Full (strict), Origin CA, WAF dan rate limit rules, aktifkan kembali snippet allowlist/real-IP Cloudflare dan HSTS di Nginx |
+| C2 | Provisioning cloud | VPC, Droplet, Managed PostgreSQL + standby, Managed Redis, Spaces + CDN untuk Pyodide; `bootstrap-host.sh` (hardening SSH, UFW, fail2ban) |
+| C3 | Pipeline deploy | GitHub Environments `staging`/`production`, push image ke GHCR, `release-staging.yml` dan `release-prod.yml` dengan approval manual, memanfaatkan `deploy.sh` dari T13.3 lewat SSH |
+| C4 | Backup offsite & uptime | `pg_dump` terenkripsi ke bucket region lain, PITR managed, uptime monitor eksternal, Sentry aktif, alert backup offsite |
+| C5 | Go-live publik | Halaman legal final, load test ulang di staging, checklist go-live cloud |
+
+---
+
+## Temuan (diisi selama implementasi)
+
+| Tanggal | Task | Temuan | Keputusan pemilik |
+|---|---|---|---|
+| 2026-12-07 | — | Skill `frontend-design` tidak tersedia | Ganti ke `design-taste-frontend` (CLAUDE.md §5) |
+| 2026-12-07 | — | DEVELOPMENT_GUIDELINES §4: tag memicu deploy production, bertentangan dengan target lokal | Deploy lokal dulu; tag hanya memicu release CI (T13.4) |
+| 2026-12-07 | T9.1 | URL Pyodide/CSP hard-code `cdn.whipl.app` | Diambil dari env `CDN_BASE_URL` |
+| 2026-12-07 | T1.1 | Node 26 tidak membundel corepack | pnpm dipasang global via npm, versi tetap dikunci di `packageManager` |
+| 2026-12-07 | — | Penomoran ganda §6 di CLAUDE.md | Dirapikan (§6–§8) |
