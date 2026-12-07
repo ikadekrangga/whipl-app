@@ -1,0 +1,6 @@
+# Secret scanning for the pre-commit hook and CI (SECURITY_GUIDELINES.md §16).
+# Uses the built-in rule set; add an allowlist only for verified false positives.
+title = "whipl gitleaks config"
+
+[extend]
+useDefault = true
