@@ -47,7 +47,7 @@
 - **Definition of Done:** DoD global.
 
 ### T1.4 — CI dasar
-- **Status:** [ ]
+- **Status:** [~]
 - **Depends on:** T1.3
 - **Objective:** Setiap PR otomatis diverifikasi.
 - **Scope:** `ci.yml` (install, lint, typecheck, test, build, `pnpm audit`, gitleaks), `codeql.yml`, Dependabot. Integration test dengan DB menyusul di T3.2.
