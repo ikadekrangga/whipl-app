@@ -1,0 +1,11 @@
+{
+  "extends": "@whipl/config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // Pure TypeScript: no DOM, no Node APIs (SYSTEM_ARCHITECTURE.md §4.3).
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src"]
+}

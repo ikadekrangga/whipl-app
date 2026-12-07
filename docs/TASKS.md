@@ -35,7 +35,7 @@
 - **Definition of Done:** DoD global.
 
 ### T1.3 — Skeleton aplikasi dan package
-- **Status:** [ ]
+- **Status:** [x] 2026-12-07 — pnpm build 7/7 (web standalone); pnpm test hijau (unit + e2e health/live 200); lint gagal saat shared import apps/web
 - **Depends on:** T1.2
 - **Objective:** Membuat kerangka `apps/web`, `apps/api`, dan semua `packages/*` yang bisa di-build dan diuji.
 - **Scope:** Next.js App Router minimal (halaman `/` statis), NestJS + Fastify dengan `GET /api/v1/health/live`, package `shared`, `visualizer-engine`, `python-tracer`, dan `ui-tokens` dengan satu export + satu test. Tidak termasuk DB, auth, maupun Docker.
@@ -836,3 +836,5 @@
 | 2026-12-07 | T1.2 | gitleaks adalah binary Go, bukan paket npm, sehingga versinya tidak terkunci di lockfile | Dipasang via winget (8.30.1) dan dicatat di README; di CI (T1.4) dipin lewat action ber-SHA. Menunggu konfirmasi pemilik |
 | 2026-12-07 | T1.2 | Sejak gitleaks 8.19, `protect` sudah deprecated (pengganti: `gitleaks git --staged`) tetapi masih berfungsi | Tetap `protect --staged` sesuai task; bisa diganti nanti. Menunggu konfirmasi pemilik |
 | 2026-12-07 | T1.2 | commitlint hanya menegakkan format Conventional Commits; Task ID `[Tx.y]` belum diwajibkan secara otomatis | Belum diwajibkan agar commit otomatis (Dependabot, merge) tidak ditolak. Menunggu konfirmasi pemilik |
+| 2026-12-07 | T1.3 | pnpm 12 menolak paket yang dirilis < 24 jam (`minimumReleaseAge`); `next@16.5.1` rilis hari ini | Dipakai `next@16.5.0`; policy tidak dilonggarkan. Menunggu konfirmasi pemilik |
+| 2026-12-07 | T1.3 | Di Windows, `pnpm install` dan `next build` (standalone) gagal/macet karena Windows Defender memindai symlink | Folder proyek dan store pnpm dikecualikan di Windows Security oleh pemilik |
