@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/main.js",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@nestjs/testing": "12.6.3",
     "@types/node": "26.6.11",
     "@types/supertest": "7.2.1",
     "@whipl/config": "workspace:*",
@@ -22,6 +23,7 @@
     "@nestjs/platform-fastify": "12.6.3",
     "@whipl/shared": "workspace:*",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
   }
 }

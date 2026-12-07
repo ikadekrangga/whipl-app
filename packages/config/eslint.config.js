@@ -10,6 +10,19 @@ import tseslint from 'typescript-eslint';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
+// SECURITY_GUIDELINES.md §6: raw unsafe Prisma queries are forbidden.
+const unsafeRawQueries = [
+  { property: '$queryRawUnsafe', message: 'Use $queryRaw tagged template instead.' },
+  { property: '$executeRawUnsafe', message: 'Use $executeRaw tagged template instead.' },
+];
+
+// CLAUDE.md §4: read configuration through the validated env of the config module.
+const processEnv = {
+  object: 'process',
+  property: 'env',
+  message: 'Read configuration from the config module (ENV / getEnv()), not process.env.',
+};
+
 // See DEVELOPMENT_GUIDELINES.md §3 and SYSTEM_ARCHITECTURE.md §4.3.
 export default tseslint.config(
   {
@@ -32,18 +45,22 @@ export default tseslint.config(
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
       'no-eval': 'error',
       'no-implied-eval': 'error',
       'no-new-func': 'error',
       // NestJS modules are empty classes carrying a decorator.
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
-      // SECURITY_GUIDELINES.md §6: raw unsafe Prisma queries are forbidden.
-      'no-restricted-properties': [
-        'error',
-        { property: '$queryRawUnsafe', message: 'Use $queryRaw tagged template instead.' },
-        { property: '$executeRawUnsafe', message: 'Use $executeRaw tagged template instead.' },
-      ],
+      'no-restricted-properties': ['error', ...unsafeRawQueries, processEnv],
     },
+  },
+  {
+    // The config modules are the only places allowed to read process.env.
+    files: ['apps/api/src/infra/config/**', 'apps/web/src/lib/env.ts'],
+    rules: { 'no-restricted-properties': ['error', ...unsafeRawQueries] },
   },
   {
     // SYSTEM_ARCHITECTURE.md §4.3: packages/* must never import from apps/*.
