@@ -75,7 +75,7 @@
 - **Definition of Done:** DoD global.
 
 ### T2.2 — Dockerfile produksi
-- **Status:** [ ]
+- **Status:** [x] 2026-12-07 — api 194,6 MB / web 189,4 MB (rootfs; 61/68 MB terkompresi); uid 1000 tanpa --user; Trivy 0 critical/high; container healthy
 - **Depends on:** T2.1
 - **Objective:** Image web dan api yang kecil, aman, dan reproducible.
 - **Scope:** `infra/docker/web.Dockerfile`, `api.Dockerfile`, `.dockerignore`.
@@ -842,3 +842,6 @@
 | 2026-12-07 | T2.1 | Default env: secret hanya punya default di `development`; `PORT`, `LOG_LEVEL`, dan feature flag punya default non-sensitif di semua environment; `DATABASE_URL`/`REDIS_URL`/`APP_ORIGIN` selalu wajib | Interpretasi "default hanya untuk development". Menunggu konfirmasi pemilik |
 | 2026-12-07 | T2.1 | `MAIL_PROVIDER=smtp` (Mailpit) belum punya variabel host/port SMTP di `DEPLOYMENT_GUIDE.md` §3 | Ditambahkan saat modul `mail` dibuat. Menunggu konfirmasi pemilik |
 | 2026-12-07 | T2.1 | `next start` memberi peringatan untuk `output: 'standalone'` (seharusnya `node .next/standalone/apps/web/server.js`) | Skrip `start` tetap `next start` untuk lokal; image Docker (T2.2) memakai `server.js` |
+| 2026-12-07 | T2.2 | Runtime image memakai `alpine:3.25` + binary `node` dan library C++ yang disalin dari `node:26.14.0-alpine3.25` (keduanya dipin digest), tanpa npm/yarn | Agar < 250 MB dengan margin dan mengurangi permukaan CVE |
+| 2026-12-07 | T2.2 | Docker Desktop (image store containerd) menampilkan ukuran = blob terkompresi + layer ter-unpack (api 265 MB); ukuran rootfs sebenarnya 194,6 MB | AC diukur dengan rootfs (`du -sx /`) dan ukuran terkompresi |
+| 2026-12-07 | T2.2 | Di Windows, `next build` standalone masih sesekali EPERM saat membuat symlink (±1 dari 2 percobaan); build Docker/CI (Linux) tidak terdampak | Developer Mode Windows menghilangkan masalah ini. Menunggu keputusan pemilik |

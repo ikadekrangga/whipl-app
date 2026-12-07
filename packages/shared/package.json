@@ -4,6 +4,9 @@
   "private": true,
   "description": "Shared zod schemas, DTO types, constants and error codes",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
