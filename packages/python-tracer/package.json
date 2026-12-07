@@ -1,0 +1,22 @@
+{
+  "name": "@whipl/python-tracer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Python tracer and TypeScript wrapper for the Playground worker",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@whipl/config": "workspace:*",
+    "vitest": "5.1.2"
+  }
+}

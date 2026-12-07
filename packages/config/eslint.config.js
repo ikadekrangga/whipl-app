@@ -35,6 +35,8 @@ export default tseslint.config(
       'no-eval': 'error',
       'no-implied-eval': 'error',
       'no-new-func': 'error',
+      // NestJS modules are empty classes carrying a decorator.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       // SECURITY_GUIDELINES.md §6: raw unsafe Prisma queries are forbidden.
       'no-restricted-properties': [
         'error',
@@ -53,7 +55,11 @@ export default tseslint.config(
         { type: 'package', pattern: 'packages/*', capture: ['name'] },
       ],
       'import/resolver': {
-        typescript: { alwaysTryTypes: true, project: path.join(repoRoot, '*/*/tsconfig.json') },
+        typescript: {
+          alwaysTryTypes: true,
+          noWarnOnMultipleProjects: true,
+          project: path.join(repoRoot, '*/*/tsconfig.json'),
+        },
         node: true,
       },
     },
