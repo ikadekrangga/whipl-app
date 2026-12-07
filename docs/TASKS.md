@@ -63,7 +63,7 @@
 ## Phase 2 — Infrastructure & Environment Configuration
 
 ### T2.1 — Validasi environment dan konfigurasi
-- **Status:** [ ]
+- **Status:** [x] 2026-12-07 — API tanpa DATABASE_URL exit 1 + nama variabel; web exit 1 pada env invalid; test .env.example ⊇ skema api & web; pnpm verify hijau
 - **Depends on:** T1.4
 - **Objective:** Aplikasi gagal start dengan pesan jelas jika konfigurasi salah.
 - **Scope:** Skema env zod untuk api dan web, `.env.example` lengkap (`DEPLOYMENT_GUIDE.md` §3), dan modul `config` di API.
@@ -839,3 +839,6 @@
 | 2026-12-07 | T1.3 | pnpm 12 menolak paket yang dirilis < 24 jam (`minimumReleaseAge`); `next@16.5.1` rilis hari ini | Dipakai `next@16.5.0`; policy tidak dilonggarkan. Menunggu konfirmasi pemilik |
 | 2026-12-07 | T1.3 | Di Windows, `pnpm install` dan `next build` (standalone) gagal/macet karena Windows Defender memindai symlink | Folder proyek dan store pnpm dikecualikan di Windows Security oleh pemilik |
 | 2026-12-07 | T1.4 | Dependabot membuka PR TypeScript 7.0.2; lint gagal karena typescript-eslint hanya mendukung `<6.1` | PR ditutup; update major `typescript` diabaikan di `dependabot.yml` sampai typescript-eslint mendukung 7.x |
+| 2026-12-07 | T2.1 | Default env: secret hanya punya default di `development`; `PORT`, `LOG_LEVEL`, dan feature flag punya default non-sensitif di semua environment; `DATABASE_URL`/`REDIS_URL`/`APP_ORIGIN` selalu wajib | Interpretasi "default hanya untuk development". Menunggu konfirmasi pemilik |
+| 2026-12-07 | T2.1 | `MAIL_PROVIDER=smtp` (Mailpit) belum punya variabel host/port SMTP di `DEPLOYMENT_GUIDE.md` §3 | Ditambahkan saat modul `mail` dibuat. Menunggu konfirmasi pemilik |
+| 2026-12-07 | T2.1 | `next start` memberi peringatan untuk `output: 'standalone'` (seharusnya `node .next/standalone/apps/web/server.js`) | Skrip `start` tetap `next start` untuk lokal; image Docker (T2.2) memakai `server.js` |

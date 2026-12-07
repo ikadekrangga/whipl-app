@@ -3,12 +3,13 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createApp } from '../../app.factory.js';
+import { testEnv } from '../../test/env.fixture.js';
 
 describe('GET /api/v1/health/live', () => {
   let app: NestFastifyApplication;
 
   beforeAll(async () => {
-    app = await createApp();
+    app = await createApp(testEnv);
     await app.init();
     await app.getHttpAdapter().getInstance().ready();
   });

@@ -1,0 +1,16 @@
+import { type Env, parseEnv } from '../infra/config/env.schema.js';
+
+/** A complete, valid raw environment for NODE_ENV=test. Values are test-only placeholders. */
+export const rawTestEnv = {
+  NODE_ENV: 'test',
+  APP_ORIGIN: 'https://whipl.test',
+  DATABASE_URL: 'postgresql://whipl_app:test@db.test:5432/whipl',
+  REDIS_URL: 'redis://redis.test:6379',
+  SESSION_SECRET: 't'.repeat(32),
+  CSRF_SECRET: 'u'.repeat(32),
+  REVALIDATE_SECRET: 'v'.repeat(32),
+  MAIL_PROVIDER: 'smtp',
+  MAIL_FROM: 'Whipl <noreply@whipl.test>',
+} as const satisfies Record<string, string>;
+
+export const testEnv: Env = parseEnv(rawTestEnv);
