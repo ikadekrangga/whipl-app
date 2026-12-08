@@ -106,8 +106,8 @@ limit_conn_zone $binary_remote_addr zone=perip:10m;
 server {
   listen 443 ssl; http2 on;
   server_name whipl.app;
-  ssl_certificate     /etc/nginx/certs/origin.pem;
-  ssl_certificate_key /etc/nginx/certs/origin.key;
+  ssl_certificate     /etc/nginx/certs/tls.crt;   # cloud: Origin CA, local-prod: mkcert
+  ssl_certificate_key /etc/nginx/certs/tls.key;
   ssl_protocols TLSv1.2 TLSv1.3;
   include /etc/nginx/snippets/cloudflare-realip.conf;   # set_real_ip_from ... ; real_ip_header CF-Connecting-IP;
   include /etc/nginx/snippets/cloudflare-allow.conf;    # allow <CF ranges>; deny all;
@@ -128,6 +128,8 @@ server {
 }
 server { listen 80; return 301 https://$host$request_uri; }
 ```
+
+Implementasinya ada di `infra/nginx/` (T2.4). `conf.d/whipl.conf` adalah template yang dirender entrypoint image nginx (`NGINX_ENVSUBST_FILTER=^NGINX_`): `NGINX_MODE=cloud` meng-include `snippets/edge-cloud.conf` (real IP + allowlist Cloudflare + HSTS), sedangkan `NGINX_MODE=local` meng-include `snippets/edge-local.conf` (hanya jaringan privat, tanpa HSTS). Daftar IP Cloudflare dibuat ulang dengan `infra/scripts/update-cloudflare-ips.sh`. Kompresi di origin hanya gzip (brotli dilakukan Cloudflare di edge). Respons 429 dari Nginx berformat `application/problem+json` dan selalu membawa `Retry-After`. Host upstream di-resolve saat Nginx start/reload, sehingga `deploy.sh` wajib menjalankan `nginx -s reload` setelah mengganti `*-active.conf`. Test: `infra/nginx/test/run.sh` (job CI `nginx-test`).
 
 `proxy.conf` meneruskan `Host`, `X-Request-Id $request_id`, `X-Forwarded-For`, dan `X-Forwarded-Proto`, serta mengatur `proxy_http_version 1.1`, `Connection ""`, dan timeout.
 

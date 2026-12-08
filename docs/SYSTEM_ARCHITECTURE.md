@@ -321,7 +321,7 @@ Mencegah *cache stampede*: kunci Redis memakai *single-flight lock* (`SET NX PX 
 5. Header keamanan (lihat `SECURITY_GUIDELINES.md` §8).
 6. Batas ukuran body `client_max_body_size 256k` (snippet maks. 20.000 karakter).
 7. Timeout: `proxy_read_timeout 30s`, `client_body_timeout 10s`, `keepalive_timeout 30s`.
-8. Kompresi gzip dan brotli untuk teks.
+8. Kompresi gzip untuk teks di origin; brotli ke browser dilakukan Cloudflare di edge (image nginx resmi tidak membawa modul brotli, keputusan pemilik 2026-12-08).
 9. Hanya menerima koneksi dari IP Cloudflare (allowlist + `real_ip_from` + `real_ip_header CF-Connecting-IP`).
 
 ### 10.2 Rate limiting berlapis
