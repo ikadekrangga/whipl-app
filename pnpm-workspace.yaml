@@ -17,3 +17,8 @@ allowBuilds:
   ssh2: false
   cpu-features: false
   protobufjs: false
+
+# Security: @prisma/config 7.10.1 pins effect 3.20.0 (GHSA-7589-6fvf-x4pw, high).
+# Remove when a stable Prisma release ships effect >= 3.22.1.
+overrides:
+  effect: 3.22.6
