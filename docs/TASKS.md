@@ -111,7 +111,7 @@
 - **Definition of Done:** DoD global.
 
 ### T2.5 — Logging, request id, error handling, metrics, dan graceful shutdown (API)
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — 32 test api (409/500 problem+json, redaction, request id, metrics per route template, SIGTERM 2 s → 200 lalu exit 0, juga diverifikasi dengan SIGTERM nyata di image Docker)
 - **Depends on:** T2.4
 - **Objective:** Fondasi observability dan error yang konsisten untuk semua modul API selanjutnya.
 - **Scope:** Logger pino dengan redaction, interceptor request id, exception filter problem+json (`API_SPECIFICATION.md` §2), `AppError` + `error-codes.ts` di `shared`, endpoint `/metrics` (prom-client, histogram per route template), `/health/ready` (kerangka; cek DB/Redis ditambahkan di T3.2/T4.1), graceful shutdown, dan Sentry API.
@@ -853,3 +853,9 @@
 | 2026-12-08 | T2.4 | Upstream dengan `resolve` (re-resolve DNS runtime) membuat ±1 dari 10 request gagal 504 tanpa retry saat satu replika dimatikan | Upstream di-resolve statis saat start/reload. Konsekuensi untuk T13.2: Nginx harus start setelah container app aktif, dan `deploy.sh` selalu reload |
 | 2026-12-08 | T2.4 | Nama file sertifikat dibuat netral `certs/tls.{crt,key}` (dokumen semula `origin.pem/key`, khusus Cloudflare) agar sama untuk mkcert lokal dan Origin CA | `DEPLOYMENT_GUIDE.md` §5 diperbarui |
 | 2026-12-08 | T2.4 | Access log memakai `$uri` (tanpa query string) karena query bisa membawa token; `type` problem+json dari Nginx = `about:blank` agar tidak hard-code domain | Sesuai `SECURITY_GUIDELINES.md` §12 |
+| 2026-12-08 | T2.5 | `prom-client` deprecated di npm (diganti `@prometheus-io/client`, paket resmi organisasi Prometheus) | Pemilik (2026-12-08): pakai `@prometheus-io/client` 0.16.1. `SYSTEM_ARCHITECTURE.md` §3 diperbarui |
+| 2026-12-08 | T2.5 | Request id, access log, dan metrik dipasang sebagai hook Fastify (`common/http/request-id.ts`, `infra/http/http-hooks.ts`), bukan interceptor Nest, karena interceptor tidak berjalan untuk route tak dikenal, error guard, dan error body parser | Menyimpang dari *Expected Files* (`request-id.interceptor.ts`) |
+| 2026-12-08 | T2.5 | `fastify` 5.12.8 ditambahkan sebagai dependency langsung api (versi sama dengan milik `@nestjs/platform-fastify`) untuk tipe `FastifyRequest/Reply` | Bagian stack yang sudah ada; tidak ada salinan ganda di lockfile |
+| 2026-12-08 | T2.5 | `app.close()` Nest menjalankan `onModuleDestroy` **sebelum** server HTTP berhenti | Untuk T3.2/T4.1: tutup Prisma/Redis di `onApplicationShutdown`, bukan `onModuleDestroy` (dicatat di `graceful-shutdown.ts`) |
+| 2026-12-08 | T2.5 | Sentry v11 mengumpulkan header, cookie, body, dan variabel lokal secara default | Semua `dataCollection` dimatikan; Sentry hanya dimuat jika `SENTRY_DSN_API` diisi. Env baru `APP_VERSION` (release di log dan Sentry; image Docker mengisinya dengan git SHA) |
+| 2026-12-08 | T2.5 | `type` problem+json dibentuk dari `APP_ORIGIN` (`<APP_ORIGIN>/errors/<code>`) agar tidak hard-code domain `whipl.app` seperti contoh di `API_SPECIFICATION.md` §2 | Di production hasilnya sama dengan contoh dokumen |
