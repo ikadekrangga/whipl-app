@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import boundaries from 'eslint-plugin-boundaries';
+import i18next from 'eslint-plugin-i18next';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -70,6 +71,8 @@ export default tseslint.config(
       'apps/api/test/setup/**',
       'apps/web/src/lib/env.ts',
       'apps/web/src/instrumentation.ts',
+      // E2E harness: the target URL and CI flag
+      'playwright.config.ts',
     ],
     rules: { 'no-restricted-properties': ['error', ...unsafeRawQueries] },
   },
@@ -152,6 +155,25 @@ export default tseslint.config(
                 'Query the database in a *.repository.ts (TransactionRunner for transactions).',
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    // CLAUDE.md §4: UI text comes from the i18n files (apps/web/messages), never a literal
+    // in JSX: neither as text nor in an attribute the user reads or hears.
+    files: ['apps/web/src/**/*.tsx', '**/web/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx', '**/src/test/**'],
+    plugins: { i18next },
+    rules: {
+      'i18next/no-literal-string': [
+        'error',
+        {
+          mode: 'jsx-only',
+          'jsx-attributes': {
+            include: ['alt', 'aria-label', 'aria-description', 'title', 'placeholder', 'label'],
+          },
+          message: 'UI text belongs in apps/web/messages/id.json (useTranslations).',
         },
       ],
     },

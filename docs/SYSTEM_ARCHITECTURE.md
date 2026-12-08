@@ -50,7 +50,7 @@ Di browser, **Python Worker** (Pyodide) berjalan terpisah dari main thread. Work
 | Bahasa | TypeScript (strict) | Python full-stack | Satu bahasa untuk web, API, dan engine visualizer. Python tetap dipakai di Playground, tetapi berjalan di client |
 | Monorepo | pnpm workspaces + Turborepo | Nx, repo terpisah | Ringan, caching build, berbagi package `shared` dan `visualizer-engine` tanpa publish ke npm |
 | Frontend | Next.js (App Router) + React | Remix, SPA Vite | SSG/ISR untuk halaman katalog dan lesson (SEO, LCP cepat), React Server Components untuk mengurangi JS, ekosistem besar |
-| Styling/UI | Tailwind CSS + Radix UI (shadcn/ui) | MUI, Chakra | Primitive aksesibel, tanpa runtime CSS-in-JS, design token mudah dikontrol |
+| Styling/UI | Tailwind CSS 4 + Radix UI (`radix-ui`, pola shadcn/ui dengan `class-variance-authority`, `clsx`, `tailwind-merge`), ikon `lucide-react`, i18n `next-intl` | MUI, Chakra | Primitive aksesibel, tanpa runtime CSS-in-JS, design token mudah dikontrol |
 | Editor kode | CodeMirror 6 | Monaco | Ukuran jauh lebih kecil (Monaco ±2 MB+), dukungan mobile lebih baik, cukup untuk satu file Python |
 | State client | Zustand (player), TanStack Query (data server) | Redux | Lebih sedikit boilerplate; state player bersifat lokal dan sederhana |
 | Backend | NestJS di adapter Fastify | Next.js Route Handlers saja, Express, FastAPI | Struktur modul, DI, guard (RBAC), dan interceptor bawaan cocok untuk aplikasi yang akan tumbuh. API terpisah bisa di-scale terpisah dan siap untuk klien lain (mobile). Fastify lebih cepat dari Express |
@@ -66,7 +66,7 @@ Di browser, **Python Worker** (Pyodide) berjalan terpisah dari main thread. Work
 | CI/CD | GitHub Actions | GitLab CI, CircleCI | Repo di GitHub, gratis untuk skala ini |
 | Email | Resend atau Amazon SES (adapter) | SMTP sendiri | Deliverability; di dev memakai Mailpit |
 | Observability | pino → Loki, Prometheus (`@prometheus-io/client`, penerus `prom-client`) + Grafana, Sentry (`@sentry/node`), uptime monitor eksternal | Datadog | Open source atau tier gratis; Datadog terlalu mahal untuk skala awal |
-| Testing | Vitest, Supertest, Playwright, k6, OWASP ZAP | Jest, Cypress | Vitest cepat dan kompatibel ESM; Playwright untuk multi-browser |
+| Testing | Vitest (+ Testing Library dan jsdom untuk komponen), Supertest, Playwright (+ `@axe-core/playwright`), k6, OWASP ZAP | Jest, Cypress | Vitest cepat dan kompatibel ESM; Playwright untuk multi-browser |
 
 **Versi:** gunakan Node.js LTS aktif terbaru, serta versi stabil terbaru Next.js, NestJS, Prisma, dan Pyodide **saat Task T1.1 dikerjakan**. Kunci semua versi persis di `package.json` (tanpa `^`/`~`) dan di tag image Docker (dengan digest).
 

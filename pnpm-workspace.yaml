@@ -10,7 +10,8 @@ savePrefix: ''
 #   prisma, @prisma/engines: download the schema engine used by `prisma migrate`
 # Denied: optional native builds pulled in by testcontainers (ssh2, cpu-features) and
 # bullmq (msgpackr-extract, msgpackr falls back to JS), and a version-check postinstall
-# (protobufjs); everything works without them.
+# (protobufjs), and the prebuilt-binary checks of next-intl's optional message extractor
+# (@parcel/watcher, @swc/core); everything works without them.
 allowBuilds:
   lefthook: true
   prisma: true
@@ -19,6 +20,8 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   msgpackr-extract: false
+  '@parcel/watcher': false
+  '@swc/core': false
 
 # Security: @prisma/config 7.10.1 pins effect 3.20.0 (GHSA-7589-6fvf-x4pw, high).
 # Remove when a stable Prisma release ships effect >= 3.22.1.

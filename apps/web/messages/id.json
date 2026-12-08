@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "title": "Whipl",
+    "titleTemplate": "%s · Whipl",
+    "description": "Lihat algoritma array, konvolusi, dan morfologi citra bekerja langkah demi langkah."
+  },
+  "layout": {
+    "skipToContent": "Lewati ke konten utama",
+    "brand": "Whipl",
+    "homeLink": "Whipl, ke beranda",
+    "mainNav": "Navigasi utama",
+    "openMenu": "Buka menu",
+    "footerNav": "Tautan situs",
+    "copyright": "© {year} Whipl",
+    "nav": {
+      "home": "Beranda",
+      "about": "Tentang"
+    },
+    "footer": {
+      "about": "Tentang",
+      "privacy": "Privasi",
+      "terms": "Ketentuan"
+    }
+  },
+  "home": {
+    "title": "Lihat algoritma bekerja, langkah demi langkah",
+    "lead": "Whipl memvisualisasikan loop, konvolusi, morfologi citra, dan segmentasi di atas grid, satu sel demi satu sel.",
+    "legendTitle": "Arti warna dan tanda pada grid",
+    "legendLead": "Setiap state punya tanda selain warna, jadi tetap terbaca tanpa membedakan warna.",
+    "states": {
+      "current": "Piksel yang sedang diproses",
+      "window": "Cakupan jendela atau kernel",
+      "read": "Sel yang sedang dibaca",
+      "written": "Sel yang baru ditulis",
+      "match": "Cocok dengan structuring element",
+      "mismatch": "Tidak cocok dengan structuring element"
+    },
+    "markers": {
+      "thick-border": "border tebal",
+      "dashed-border": "border putus-putus",
+      "corner-dot": "titik di sudut",
+      "check-icon": "ikon centang",
+      "cross-icon": "ikon silang"
+    }
+  },
+  "pages": {
+    "about": {
+      "title": "Tentang Whipl",
+      "body": "Whipl adalah platform belajar yang menampilkan cara kerja algoritma array dan pengolahan citra sebagai grid yang bisa diputar langkah demi langkah. Isi lengkap halaman ini sedang disiapkan."
+    },
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "body": "Kebijakan privasi Whipl sedang disusun. Versi lengkapnya akan terbit sebelum layanan dibuka untuk umum."
+    },
+    "terms": {
+      "title": "Ketentuan Layanan",
+      "body": "Ketentuan layanan Whipl sedang disusun. Versi lengkapnya akan terbit sebelum layanan dibuka untuk umum."
+    }
+  },
+  "errors": {
+    "notFoundTitle": "Halaman tidak ditemukan",
+    "notFoundBody": "Alamat ini tidak ada atau sudah dipindahkan. Periksa ejaannya, atau mulai lagi dari beranda.",
+    "serverTitle": "Terjadi kesalahan",
+    "serverBody": "Ada yang tidak beres di sisi kami. Coba muat ulang halaman ini sebentar lagi.",
+    "retry": "Coba lagi",
+    "backHome": "Kembali ke beranda",
+    "code": "Kode galat {code}"
+  },
+  "ui": {
+    "close": "Tutup",
+    "dismissNotification": "Tutup notifikasi",
+    "notifications": "Notifikasi"
+  }
+}
