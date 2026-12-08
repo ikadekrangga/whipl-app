@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { VisualizerPlugin } from './plugin.js';
+import { builtinPlugins } from './plugins/index.js';
 
 /** A registered plugin; its config is only known as "valid for configSchema". */
 export type RegisteredPlugin = VisualizerPlugin<unknown>;
@@ -46,5 +47,6 @@ export class PluginRegistry {
   }
 }
 
-/** The registry of the built-in plugins (filled by src/plugins, T5.2+). */
+/** The registry of the built-in plugins (src/plugins). */
 export const registry = new PluginRegistry();
+for (const plugin of builtinPlugins) registry.register(plugin);

@@ -243,7 +243,7 @@
 - **Definition of Done:** DoD global.
 
 ### T5.2 — Plugin Series S1: Array & Loop
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — 5 plugin S1 terdaftar; engine 76 test (reference + 200 fast-check, rumus frame, snapshot), coverage branch 92%; contoh threshold T=128 cocok; seed 5 visualization dijalankan ulang; verify hijau
 - **Depends on:** T5.1
 - **Objective:** Visualizer `array.indexing`, `array.slicing`, `array.padding`, `loop.traversal`, dan `loop.pointwise` (negatif, threshold, invers biner).
 - **Scope:** Plugin + test + update seed visualization untuk lesson S1.

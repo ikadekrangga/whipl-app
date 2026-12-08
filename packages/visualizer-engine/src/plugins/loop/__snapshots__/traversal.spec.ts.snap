@@ -1,0 +1,188 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`loop.traversal > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "int64",
+      "id": "urutan",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Loop luar berjalan di 3 baris, loop dalam di 3 kolom: total 9 kunjungan.",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "k": "0",
+  },
+}
+`;
+
+exports[`loop.traversal > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          0,
+          1,
+          2,
+        ],
+        [
+          3,
+          4,
+          5,
+        ],
+        [
+          6,
+          7,
+          8,
+        ],
+      ],
+      "dtype": "int64",
+      "id": "urutan",
+    },
+  ],
+  "index": 10,
+  "line": null,
+  "narration": "Selesai: setiap piksel dikunjungi tepat sekali, baris demi baris (row-major).",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "k": "9",
+  },
+}
+`;
+
+exports[`loop.traversal > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          0,
+          1,
+          2,
+        ],
+        [
+          3,
+          4,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "int64",
+      "id": "urutan",
+    },
+  ],
+  "index": 5,
+  "line": 4,
+  "narration": "Kunjungan ke-4: img[1, 1] = 90.",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "k": "4",
+    "x": "1",
+    "y": "1",
+  },
+}
+`;

@@ -1,0 +1,246 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`array.slicing > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "window",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "win",
+      "label": "win (2×2)",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "img[0:2, 1:3] mengambil baris 0–1 dan kolom 1–2; indeks akhir (2 dan 3) tidak ikut, jadi ukurannya 2×2.",
+  "vars": {
+    "x0": "1",
+    "x1": "3",
+    "y0": "0",
+    "y1": "2",
+  },
+}
+`;
+
+exports[`array.slicing > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "window",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          200,
+          45,
+        ],
+        [
+          90,
+          255,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "win",
+      "label": "win (2×2)",
+    },
+  ],
+  "index": 3,
+  "line": 1,
+  "narration": "win berisi 2×2 piksel. Di NumPy ini view: mengubah win ikut mengubah img.",
+  "vars": {
+    "x0": "1",
+    "x1": "3",
+    "y0": "0",
+    "y1": "2",
+  },
+}
+`;
+
+exports[`array.slicing > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 1,
+          "state": "read",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "read",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 1,
+          "state": "written",
+        },
+        {
+          "c": 1,
+          "r": 1,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          200,
+          45,
+        ],
+        [
+          90,
+          255,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "win",
+      "label": "win (2×2)",
+    },
+  ],
+  "index": 2,
+  "line": 3,
+  "narration": "Baris 1 dari img (kolom 1–2) menjadi baris 1 di win.",
+  "vars": {
+    "i": "1",
+    "x0": "1",
+    "x1": "3",
+    "y0": "0",
+    "y1": "2",
+  },
+}
+`;

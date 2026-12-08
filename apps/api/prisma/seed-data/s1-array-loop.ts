@@ -1,4 +1,4 @@
-// Lesson content for the seed (PRD.md §5.2). Visualizations are added in Phase 5.
+// Lesson content for the seed (PRD.md §5.2), with the Series S1 visualizations (T5.2).
 import type { SeedSeries } from './types.js';
 
 export const arrayLoopSeries: SeedSeries = {
@@ -18,6 +18,7 @@ export const arrayLoopSeries: SeedSeries = {
       summary:
         'Citra grayscale sebagai array 2D: shape, koordinat, dan cara mengakses satu piksel.',
       estimatedMinutes: 10,
+      visualizations: [{ type: 'array.indexing', title: 'Membaca img[1, 2]' }],
       contentMd: `Citra *grayscale* disimpan sebagai *array* 2D. Setiap elemen adalah satu piksel berisi intensitas, biasanya bilangan bulat 0–255 (\`uint8\`): 0 hitam, 255 putih. Di NumPy, citra berukuran tinggi $H$ dan lebar $W$ punya \`img.shape == (H, W)\`, sehingga jumlah pikselnya $H \\times W$.
 
 Urutan dimensi selalu **baris dulu, lalu kolom**. Karena itu piksel diakses dengan \`img[y, x]\`: \`y\` adalah nomor baris (sumbu vertikal) dan \`x\` nomor kolom (sumbu horizontal). Titik asal $(0, 0)$ ada di **kiri atas**, dan \`y\` bertambah ke **bawah**, berbeda dengan sumbu kartesius di matematika.
@@ -33,6 +34,10 @@ Kesalahan yang paling sering adalah menulis \`img[x, y]\`. Pada citra persegi ke
       summary:
         'Mengambil sub-array dengan slicing dan menambah tepi dengan zero atau replicate padding.',
       estimatedMinutes: 15,
+      visualizations: [
+        { type: 'array.slicing', title: 'Slicing img[0:2, 1:3]' },
+        { type: 'array.padding', title: 'Zero padding p = 1' },
+      ],
       contentMd: `*Slicing* mengambil bagian persegi dari *array*: \`img[y0:y1, x0:x1]\` berisi baris \`y0\` sampai \`y1 - 1\` dan kolom \`x0\` sampai \`x1 - 1\`. Batas akhir **tidak ikut** (eksklusif), sehingga ukurannya $(y_1 - y_0) \\times (x_1 - x_0)$.
 
 Hasil *slicing* di NumPy adalah *view*, bukan salinan. *View* berbagi memori dengan *array* induknya, jadi \`win = img[0:3, 0:3]; win[0, 0] = 9\` ikut mengubah \`img[0, 0]\`. Gunakan \`.copy()\` bila ingin salinan yang terpisah.
@@ -47,6 +52,7 @@ Isi bingkai menentukan hasil di tepi. *Zero padding* (\`np.pad(img, 1, mode='con
       title: 'Loop bersarang untuk menelusuri piksel',
       summary: 'Menelusuri setiap piksel dengan dua loop dan memahami urutan row-major.',
       estimatedMinutes: 10,
+      visualizations: [{ type: 'loop.traversal', title: 'Urutan kunjungan loop bersarang' }],
       contentMd: `Untuk memproses setiap piksel, kita memakai dua loop bersarang:
 
 \`\`\`python
@@ -68,6 +74,7 @@ Di kode produksi, loop Python per piksel lambat. NumPy menyediakan operasi *vect
       summary:
         'Point operation: output setiap piksel hanya bergantung pada piksel input di posisi yang sama.',
       estimatedMinutes: 15,
+      visualizations: [{ type: 'loop.pointwise', title: 'Threshold T = 128 (r ≥ T)' }],
       contentMd: `Operasi per piksel (*point operation*) menghasilkan output di $(y, x)$ hanya dari input di posisi yang sama: $g(y, x) = T\\big(f(y, x)\\big)$. Tetangga tidak ikut dihitung, sehingga urutan kunjungan piksel tidak memengaruhi hasil.
 
 **Negatif** membalik intensitas. Untuk citra 8-bit dengan $L = 256$ tingkat keabuan:

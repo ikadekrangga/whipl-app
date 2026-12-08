@@ -14,6 +14,16 @@ export interface SeedLesson {
   estimatedMinutes: number;
   /** Markdown with KaTeX ($...$, $$...$$). */
   contentMd: string;
+  /** In order; validated against the engine registry when seeding. */
+  visualizations?: SeedVisualization[];
+}
+
+export interface SeedVisualization {
+  /** A registered visualizer type, e.g. "array.padding". */
+  type: string;
+  title: string;
+  /** Defaults to the plugin's defaultConfig. */
+  config?: Record<string, unknown>;
 }
 
 export interface SeedSeries {
