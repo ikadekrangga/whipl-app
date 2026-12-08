@@ -108,10 +108,10 @@ pnpm local:up              # buka https://whipl.localhost
 
 Setiap PR dan push ke `main` menjalankan GitHub Actions:
 
-| Workflow     | Job                                                                                 |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `ci.yml`     | `quality` (lint + typecheck), `test`, `build`, `security` (`pnpm audit` + gitleaks) |
-| `codeql.yml` | Analisis CodeQL JavaScript/TypeScript (juga mingguan)                               |
+| Workflow     | Job                                                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`     | `quality` (lint + typecheck), `test`, `build`, `security` (`pnpm audit` + gitleaks), `nginx-test` (shellcheck + uji konfigurasi Nginx) |
+| `codeql.yml` | Analisis CodeQL JavaScript/TypeScript (juga mingguan)                                                                                  |
 
 Dependabot membuka PR update dependency npm dan GitHub Actions setiap minggu.
 
@@ -119,7 +119,7 @@ Branch protection untuk `main` diaktifkan manual oleh pemilik repo di **Settings
 
 - Target: branch `main`.
 - **Require a pull request before merging**. Selama proyek dikerjakan sendiri, _required approvals_ = 0 (GitHub tidak mengizinkan approve PR milik sendiri); naikkan ke 1 dan aktifkan _Require review from Code Owners_ saat ada kontributor lain.
-- **Require status checks to pass**: `quality (lint + typecheck)`, `test`, `build`, `security (audit + gitleaks)`, `analyze`. Aktifkan juga _Require branches to be up to date before merging_.
+- **Require status checks to pass**: `quality (lint + typecheck)`, `test`, `build`, `security (audit + gitleaks)`, `nginx-test`, `analyze`. Aktifkan juga _Require branches to be up to date before merging_.
 - **Block force pushes** dan **Restrict deletions**.
 - Merge memakai **squash** (Settings → General → Pull Requests: hanya _Allow squash merging_).
 
