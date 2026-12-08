@@ -4,7 +4,8 @@ import { type Env, parseEnv } from '../infra/config/env.schema.js';
 export const rawTestEnv = {
   NODE_ENV: 'test',
   APP_ORIGIN: 'https://whipl.test',
-  DATABASE_URL: 'postgresql://whipl_app:test@db.test:5432/whipl',
+  // Port 1 refuses connections at once: unit tests run without a database.
+  DATABASE_URL: 'postgresql://whipl_app:test@127.0.0.1:1/whipl',
   REDIS_URL: 'redis://redis.test:6379',
   SESSION_SECRET: 't'.repeat(32),
   CSRF_SECRET: 'u'.repeat(32),

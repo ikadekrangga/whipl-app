@@ -139,7 +139,7 @@
 - **Definition of Done:** DoD global + ERD di `DATABASE_DESIGN.md` diperbarui jika ada penyesuaian.
 
 ### T3.2 — Infrastruktur repository dan harness test integrasi
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — `pnpm test` = unit + integration (47 test, 5× berturut-turut hijau), jalur service container CI disimulasikan lokal; verify hijau
 - **Depends on:** T3.1
 - **Objective:** Pola akses data yang seragam dan test integrasi yang andal.
 - **Scope:** Base repository dengan dukungan `tx`; helper transaksi; harness test (Testcontainers lokal, service container di CI, truncate per file); cek DB di `/health/ready`; job integration di `ci.yml`.
@@ -865,3 +865,6 @@
 | 2026-12-08 | T3.1 | Test integrasi skema memakai `vitest.int.config.ts` + `pnpm --filter @whipl/api test:int` (belum masuk `pnpm test`/CI) | Dimasukkan ke `pnpm test` dan job CI di T3.2 |
 | 2026-12-08 | T3.1 | Role dev dibuat oleh init script compose saat volume kosong; volume dev lama perlu `down -v`. `prisma migrate reset` ditolak Prisma bila dijalankan AI tanpa persetujuan eksplisit pemilik | DB dev lokal pemilik perlu `pnpm db:reset` sekali (migrasi init diubah setelah sempat diterapkan di DB dev saya) |
 | 2026-12-08 | T3.1 | `pnpm audit` high: `@prisma/config` 7.10.1 mengunci `effect` 3.20.0 (GHSA-7589-6fvf-x4pw, ReDoS); belum ada rilis Prisma stabil yang memperbaikinya | Override `effect: 3.22.6` (major sama, versi patch) di `pnpm-workspace.yaml`; hapus saat Prisma memperbarui dependensinya |
+| 2026-12-08 | T3.2 | Selain *Expected Files*: `test/setup/reset.ts` (truncate per file, dipisah dari `db.ts` karena `db.ts` adalah globalSetup Vitest) dan `modules/catalog/category.repository.ts` sebagai repository contoh (dipakai lagi di T6.1). `vitest.int.config.ts` dari T3.1 diganti `vitest.config.ts` dengan dua project (`unit`, `integration`); `schema.int-spec.ts` dipindah ke `apps/api/test/schema/` sesuai `DEVELOPMENT_GUIDELINES.md` §7 | — |
+| 2026-12-08 | T3.2 | CI: job `test` menjalankan unit test saja untuk api; integration API di job `integration` (service container Postgres, `roles.sql` via `docker exec`). `pnpm test` lokal tetap menjalankan keduanya (butuh Docker) | — |
+| 2026-12-08 | T3.2 | `DATABASE_URL` di env fixture unit test diarahkan ke `127.0.0.1:1` (koneksi langsung ditolak) agar `/health/ready` → 503 teruji tanpa DB | — |

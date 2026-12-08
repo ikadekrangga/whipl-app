@@ -1,21 +1,59 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Logger, Res } from '@nestjs/common';
+import type { FastifyReply } from 'fastify';
 
 import { Public } from '../../common/decorators/public.decorator.js';
+import { HealthRepository } from './health.repository.js';
 
-type ReadyChecks = Record<string, 'ok' | 'fail'>;
+type CheckResult = 'ok' | 'fail';
+type ReadyChecks = Record<string, CheckResult>;
+export interface ReadyResponse {
+  status: 'ok' | 'degraded';
+  checks: ReadyChecks;
+}
+
+/** A dependency that does not answer within this time counts as down. */
+export const READY_CHECK_TIMEOUT_MS = 2_000;
 
 @Controller('health')
 export class HealthController {
+  private readonly logger = new Logger(HealthController.name);
+
+  constructor(private readonly health: HealthRepository) {}
+
   @Public()
   @Get('live')
   live(): { status: 'ok' } {
     return { status: 'ok' };
   }
 
-  /** Readiness skeleton: database and Redis checks are added in T3.2 and T4.1. */
+  /** 200 when every dependency answers, otherwise 503 "degraded". Redis is added in T4.1. */
   @Public()
   @Get('ready')
-  ready(): { status: 'ok'; checks: ReadyChecks } {
-    return { status: 'ok', checks: {} };
+  async ready(@Res({ passthrough: true }) reply: FastifyReply): Promise<ReadyResponse> {
+    const checks: ReadyChecks = {
+      database: await this.check('database', () => this.health.ping()),
+    };
+    const ok = Object.values(checks).every((result) => result === 'ok');
+    if (!ok) void reply.status(503);
+    return { status: ok ? 'ok' : 'degraded', checks };
+  }
+
+  private async check(name: string, probe: () => Promise<void>): Promise<CheckResult> {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('timeout')), READY_CHECK_TIMEOUT_MS);
+    });
+    try {
+      await Promise.race([probe(), timeout]);
+      return 'ok';
+    } catch (error) {
+      // Error name only: driver messages can echo connection details.
+      this.logger.warn(
+        `readiness check failed: ${name} (${error instanceof Error ? error.name : 'unknown'})`,
+      );
+      return 'fail';
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }

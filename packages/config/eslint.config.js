@@ -66,6 +66,8 @@ export default tseslint.config(
       'apps/api/src/infra/config/**',
       // Prisma CLI config: reads DATABASE_MIGRATION_URL, never loaded by the app
       'apps/api/prisma.config.ts',
+      // Integration harness: database URLs from CI and the environment for the Prisma CLI
+      'apps/api/test/setup/**',
       'apps/web/src/lib/env.ts',
       'apps/web/src/instrumentation.ts',
     ],
@@ -118,6 +120,36 @@ export default tseslint.config(
             {
               group: ['react', 'react-dom', 'react/*'],
               message: 'visualizer-engine must not use React.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // CLAUDE.md §4: database access only in *.repository.ts (and infra/prisma, which builds
+    // the client, BaseRepository and TransactionRunner). Generated model types stay importable.
+    files: ['apps/api/src/**/*.ts'],
+    ignores: [
+      'apps/api/src/**/*.repository.ts',
+      'apps/api/src/infra/prisma/**',
+      'apps/api/src/**/*.spec.ts',
+      'apps/api/src/test/**',
+    ],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/generated/prisma', '**/generated/prisma/*'],
+              allowTypeImports: true,
+              message: 'Query the database in a *.repository.ts; only types may be imported here.',
+            },
+            {
+              group: ['@prisma/*', '**/infra/prisma/prisma.service*'],
+              message:
+                'Query the database in a *.repository.ts (TransactionRunner for transactions).',
             },
           ],
         },

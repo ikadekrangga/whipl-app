@@ -15,6 +15,15 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    "test:unit": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
+    },
+    "test:int": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["TEST_DATABASE_URL", "TEST_DATABASE_MIGRATION_URL"]
+    },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,

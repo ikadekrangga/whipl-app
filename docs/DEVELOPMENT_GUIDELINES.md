@@ -26,11 +26,11 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 | `pnpm build` | Build semua package/app |
 | `pnpm lint` | ESLint + Prettier check |
 | `pnpm typecheck` | `tsc --noEmit` di semua workspace |
-| `pnpm test` | Unit + integration test (Vitest) |
+| `pnpm test` | Unit + integration test (Vitest; integration API butuh Docker) |
 | `pnpm test:e2e` | Playwright terhadap stack Compose |
 | `pnpm test:load` | k6 (butuh env `K6_BASE_URL`) |
 | `pnpm db:migrate` / `db:seed` / `db:reset` | Prisma |
-| `pnpm --filter @whipl/api test:int` | Test integrasi skema (`*.int-spec.ts`, Testcontainers; butuh Docker) |
+| `pnpm turbo run test:unit` / `test:int --filter=@whipl/api` | Hanya unit test / hanya integration test API (`apps/api/test/**/*.int-spec.ts`; Testcontainers, butuh Docker) |
 | `pnpm verify` | **lint + typecheck + test + build**. Wajib hijau sebelum task dinyatakan selesai |
 
 ## 3. Konvensi Kode
@@ -51,7 +51,7 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 - Satu folder per modul: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.repository.ts`, `dto/`, `*.spec.ts`.
 - Controller tipis: hanya validasi, panggil service, dan bentuk respons.
 - Error lewat `AppError` dengan `code` dari `packages/shared/src/error-codes.ts`. Jangan melempar `Error` biasa ke klien.
-- Transaksi lewat `prisma.$transaction` di service; repository menerima `tx` opsional.
+- Akses DB hanya di `*.repository.ts` yang meng-extend `BaseRepository` (`apps/api/src/infra/prisma/base.repository.ts`); setiap method menerima `tx` opsional. Service tidak mengimpor `PrismaService`/client Prisma (aturan ESLint; tipe model boleh diimpor dengan `import type`). Transaksi lewat `TransactionRunner.run(async (tx) => ...)` di service: commit jika selesai, rollback jika melempar error.
 - Setiap endpoint punya dekorator akses eksplisit (`@Public()` atau `@Roles(...)`).
 
 ### 3.3 Frontend (Next.js)
@@ -91,7 +91,7 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 **Coverage minimum:** `packages/visualizer-engine` dan `packages/shared` ≥ 90%; modul domain API ≥ 80%; web ≥ 60%. Ditegakkan di CI.
 
 **Aturan test:**
-- Test tidak bergantung pada urutan eksekusi; DB integration di-reset per file test (truncate).
+- Test tidak bergantung pada urutan eksekusi; DB integration di-reset per file test (truncate, `apps/api/test/setup/reset.ts`). File integration berjalan satu per satu di satu database. App lengkap dengan DB asli: `createTestApp()` dari `apps/api/test/setup/app.ts`. Di CI, database berasal dari service container (`TEST_DATABASE_URL`, `TEST_DATABASE_MIGRATION_URL`).
 - Tanpa `sleep` di test; gunakan polling atau fake timer.
 - Setiap bug yang diperbaiki wajib disertai test regresi.
 - Setiap acceptance criteria di `PRD.md` dipetakan ke minimal satu test, dengan ID US di nama test, mis. `it('US-07 AC4: timeout infinite loop', ...)`.
