@@ -295,7 +295,7 @@
 ## Phase 6 — Core Backend API
 
 ### T6.1 — Katalog publik (category & series)
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — catalog.int-spec 10 test (US-01 AC1, draft → 404, cache dipakai ulang + single-flight, If-None-Match → 304, GET /series ≤ 2 query via Prisma query event); integrasi 81/81; verify hijau
 - **Depends on:** T5.5
 - **Objective:** `GET /categories`, `GET /series`, `GET /series/{slug}` (`API_SPECIFICATION.md` §4.3).
 - **Scope:** Modul `catalog` (controller, service, repository), skema di `shared`, cache Redis cache-aside dengan single-flight, ETag.

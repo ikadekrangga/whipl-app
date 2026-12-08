@@ -12,11 +12,16 @@ export interface NewCategory {
   orderIndex?: number;
 }
 
-/** Category data access. The catalog endpoints arrive in T6.1 / T6.3. */
+/** Category data access. */
 @Injectable()
 export class CategoryRepository extends BaseRepository {
   create(data: NewCategory, tx?: Tx): Promise<Category> {
     return this.db(tx).category.create({ data: { id: uuidv7(), ...data } });
+  }
+
+  /** Every category in display order (categories have no publication status). */
+  listAll(tx?: Tx): Promise<Category[]> {
+    return this.db(tx).category.findMany({ orderBy: [{ orderIndex: 'asc' }, { slug: 'asc' }] });
   }
 
   findBySlug(slug: string, tx?: Tx): Promise<Category | null> {
