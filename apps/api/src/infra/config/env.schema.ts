@@ -45,6 +45,8 @@ export const apiEnvShape = {
   MAIL_PROVIDER: z.enum(['resend', 'ses', 'smtp']),
   MAIL_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().min(3),
+  /** SMTP server for MAIL_PROVIDER=smtp (development and local-prod: Mailpit). */
+  SMTP_URL: urlWithProtocol(['smtp:', 'smtps:']).optional(),
   SENTRY_DSN_API: z.url().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   /** Release identifier in logs and Sentry; the Docker image sets it to the git SHA. */
@@ -78,6 +80,21 @@ export const apiEnvSchema = z
           message: `must be at least ${MIN_SECRET_LENGTH} characters in production`,
         });
       }
+    }
+    if (env.MAIL_PROVIDER === 'ses') {
+      // Deferred with the cloud setup (TASKS.md Appendix C); fail at boot, not at first email.
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MAIL_PROVIDER'],
+        message: 'ses is not supported yet; use resend or smtp',
+      });
+    }
+    if (env.MAIL_PROVIDER === 'smtp' && !env.SMTP_URL) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMTP_URL'],
+        message: 'is required when MAIL_PROVIDER is smtp',
+      });
     }
     if (env.MAIL_PROVIDER !== 'smtp' && !env.MAIL_API_KEY) {
       ctx.addIssue({

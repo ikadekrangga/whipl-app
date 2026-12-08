@@ -48,6 +48,19 @@ export const loginRequestSchema = z.strictObject({
 });
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 
+export const forgotPasswordRequestSchema = z.strictObject({ email: emailSchema });
+export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
+
+export const forgotPasswordResponseSchema = z.object({ message: z.string() });
+export type ForgotPasswordResponse = z.infer<typeof forgotPasswordResponseSchema>;
+
+export const resetPasswordRequestSchema = z.strictObject({
+  // Any unknown, used or expired token is answered with 422 token_invalid by the API.
+  token: z.string({ error: 'Token wajib diisi' }).min(1, { error: 'Token wajib diisi' }).max(256),
+  newPassword: newPasswordSchema,
+});
+export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>;
+
 /** The signed-in user as the API returns it. Never contains the password hash. */
 export const publicUserSchema = z.object({
   id: z.uuid(),

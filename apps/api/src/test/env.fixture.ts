@@ -13,6 +13,8 @@ export const rawTestEnv = {
   REVALIDATE_SECRET: 'v'.repeat(32),
   MAIL_PROVIDER: 'smtp',
   MAIL_FROM: 'Whipl <noreply@whipl.test>',
+  // Port 1 refuses connections at once: unit tests send no email.
+  SMTP_URL: 'smtp://127.0.0.1:1',
 } as const satisfies Record<string, string>;
 
 export const testEnv: Env = parseEnv(rawTestEnv);

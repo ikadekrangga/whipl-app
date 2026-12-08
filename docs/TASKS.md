@@ -203,7 +203,7 @@
 - **Definition of Done:** DoD global.
 
 ### T4.4 — Mail, antrean, dan reset password
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — `test/auth/password-reset.int-spec.ts` (US-10 AC1–AC3 via API Mailpit, token tidak ada di log api/worker, cleanup harian, email lockout); CI + Mailpit service; verify hijau
 - **Depends on:** T4.3
 - **Objective:** Reset password yang aman dan pengiriman email yang andal.
 - **Scope:** `MailModule` dengan adapter (Mailpit/SMTP untuk dev, Resend/SES untuk prod), BullMQ queue `mail` + entrypoint `worker`, template email teks + HTML sederhana, endpoint `forgot` dan `reset`, job harian pembersihan token, serta notifikasi lockout dari T4.3.
@@ -883,3 +883,6 @@
 | 2026-12-08 | T4.3 | Login dibatasi lewat `LoginThrottle` (bukan dekorator) karena **hanya percobaan gagal** yang dihitung: dicek sebelum verifikasi password (percobaan ke-6 → 429 meski password benar), login sukses me-reset hitungan email+IP. Email yang dikunci (20 gagal/jam dari IP mana pun) dijawab **429 `rate_limited` + `Retry-After`** sisa kunci, sama dengan throttle biasa (tidak membocorkan status akun). Email di key Redis berupa hash SHA-256. Notifikasi lockout: hook `LOCKOUT_NOTIFIER` (sementara log tanpa email), dikirim lewat email di T4.4 | T4.4 |
 | 2026-12-08 | T4.3 | `trustProxy` Fastify = `TRUSTED_PROXY_CIDRS` (kosong → `X-Forwarded-For` diabaikan). `.env.example` berisi `127.0.0.1/32`; saat dev, Nginx berjalan di container sehingga alamat asalnya di api (host) mungkin bukan 127.0.0.1 → semua klien dev bisa berbagi satu kunci IP. Tidak memengaruhi test/CI; perlu dicek saat stack `local:up` (T13.x) | T13.x |
 | 2026-12-08 | T4.3 | Aturan `/me/snippets` (60/menit per pengguna) dan `forgot` (3/jam per email, 10/jam per IP) dipasang di task endpoint-nya (T4.4, T9.x) memakai `@RateLimit` + `byUser`/`byIp`/`byEmailAndIp` yang sudah tersedia | T4.4, T9.x |
+| 2026-12-08 | T4.4 | Keputusan pemilik: dependency `bullmq` 6.7.13 dan `nodemailer` 10.6.4 (+ `@types/nodemailer` 8.0.2) ditambahkan; build native opsional `msgpackr-extract` ditolak (`allowBuilds`, msgpackr memakai JS). Env baru `SMTP_URL` (wajib bila `MAIL_PROVIDER=smtp`). **SES ditunda**: `MAIL_PROVIDER=ses` ditolak saat boot dan dikerjakan bersama Lampiran C; Resend memakai `fetch` tanpa SDK | Lampiran C (SES) |
+| 2026-12-08 | T4.4 | Data job email (berisi tautan reset) tersimpan di Redis selama antre: job sukses langsung dihapus, job gagal dihapus setelah 24 jam; isi job tidak pernah di-log. `forgot` mencari pengguna dan membuat token di dalam request (bukan di worker), jadi waktu respons email terdaftar vs tidak bisa berbeda beberapa ms; respons dan isi tetap identik (US-10 AC1). Jika antrean gagal (Redis mati), `forgot` tetap 202 dan pengguna bisa meminta ulang | — |
+| 2026-12-08 | T4.4 | Worker: entrypoint `dist/worker.js` (`pnpm --filter @whipl/api start:worker`, ikut jalan di `pnpm dev`); service `worker` di compose local-prod dibuat di T13.x. Job harian `cleanup-reset-tokens` (03:00 UTC, BullMQ job scheduler, queue `maintenance`). Test integration email membutuhkan Mailpit (`pnpm dev:infra` di lokal; service container di CI) | T13.x |

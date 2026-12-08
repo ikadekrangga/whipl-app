@@ -17,9 +17,17 @@ export const byIp: RateLimitKeyFn = (request) => request.ip;
 /** Signed-in user; anonymous requests are not counted here. */
 export const byUser: RateLimitKeyFn = (request) => request.session.userId;
 
-/** Normalised email from the JSON body plus IP; requests without a valid email fall back to IP. */
-export const byEmailAndIp: RateLimitKeyFn = (request) => {
+function bodyEmail(request: FastifyRequest): string | null {
   const body = request.body as { email?: unknown } | undefined;
   const email = emailSchema.safeParse(body?.email);
-  return email.success ? `${hashEmail(email.data)}:${request.ip}` : request.ip;
+  return email.success ? hashEmail(email.data) : null;
+}
+
+/** Normalised email from the JSON body (from any IP); requests without one fall back to IP. */
+export const byEmail: RateLimitKeyFn = (request) => bodyEmail(request) ?? request.ip;
+
+/** Normalised email from the JSON body plus IP; requests without a valid email fall back to IP. */
+export const byEmailAndIp: RateLimitKeyFn = (request) => {
+  const email = bodyEmail(request);
+  return email === null ? request.ip : `${email}:${request.ip}`;
 };

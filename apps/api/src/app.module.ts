@@ -9,6 +9,7 @@ import { OpenApiModule } from './infra/openapi/openapi.controller.js';
 import { PrismaModule } from './infra/prisma/prisma.module.js';
 import { RedisModule } from './infra/redis/redis.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
+import { MailModule } from './modules/mail/mail.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { SessionModule } from './modules/auth/session/session.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -30,6 +31,7 @@ export class AppModule {
         RateLimitModule,
         SessionModule,
         AuditModule,
+        MailModule,
         HealthModule,
         AuthModule,
         // OpenAPI document only in development (API_SPECIFICATION.md).
