@@ -5,11 +5,11 @@ import { z } from 'zod';
 
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'] as const;
 
-/** URL slug: lowercase letters, digits and dashes. */
+/** URL slug: lowercase letters, digits and dashes, ≤ 80 chars (DB CHECK, DATABASE_DESIGN §3.4). */
 export const slugSchema = z
   .string()
   .min(1)
-  .max(100)
+  .max(80, { error: 'Slug maksimal 80 karakter' })
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     error: 'Slug hanya boleh huruf kecil, angka, dan tanda -',
   });
