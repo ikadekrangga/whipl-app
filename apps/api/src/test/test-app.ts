@@ -14,6 +14,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { FastifyRequest } from 'fastify';
 
 import { createApp } from '../app.factory.js';
+import { SkipCsrf } from '../common/decorators/skip-csrf.decorator.js';
 import { AppError } from '../common/errors/app-error.js';
 import type { Env } from '../infra/config/env.schema.js';
 import { createLogger, type Logger } from '../infra/logger/logger.js';
@@ -43,6 +44,7 @@ class TestRoutesController {
   }
 
   @Post('echo')
+  @SkipCsrf()
   @HttpCode(200)
   echo(@Body() body: unknown): { ok: true } {
     this.logger.info({ body }, 'test body received');

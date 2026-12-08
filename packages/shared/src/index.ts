@@ -2,4 +2,5 @@
 export const API_PREFIX = 'api/v1';
 
 export * from './error-codes.js';
+export * from './schemas/auth.js';
 export * from './uuid.js';

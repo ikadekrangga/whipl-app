@@ -36,8 +36,8 @@
 | HTTP | `code` | Kapan |
 |---|---|---|
 | 400 | `bad_request` | JSON rusak, parameter query tidak dikenal |
-| 401 | `unauthenticated` | Tidak ada sesi atau sesi kedaluwarsa |
-| 403 | `forbidden`, `csrf_invalid` | Role tidak cukup, CSRF salah |
+| 401 | `unauthenticated`, `invalid_credentials` | Tidak ada sesi atau sesi kedaluwarsa; email/password salah saat login |
+| 403 | `forbidden`, `csrf_invalid`, `account_disabled` | Role tidak cukup, CSRF atau `Origin` salah, akun dinonaktifkan |
 | 404 | `not_found` | Resource tidak ada **atau bukan milik pengguna** |
 | 409 | `conflict`, `slug_taken`, `version_conflict`, `last_admin` | Konflik keadaan |
 | 413 | `payload_too_large` | Body > 256 KB |
@@ -73,7 +73,7 @@ Notasi: 🔓 publik · 🔐 perlu sesi · ✍️ author+ · 🛡️ admin · *CS
 
 ### 4.2 Auth
 
-**GET `/auth/csrf`** 🔓 → `200 {"csrfToken":"..."}`. Membuat sesi anonim jika belum ada, untuk mengikat token.
+**GET `/auth/csrf`** 🔓 → `200 {"csrfToken":"..."}`. Membuat sesi anonim jika belum ada, untuk mengikat token. Token = HMAC(`CSRF_SECRET`, sid), sehingga **berubah setiap kali id sesi dirotasi**: setelah register/login, klien memanggil endpoint ini lagi sebelum request tulis berikutnya.
 
 **POST `/auth/register`** 🔓 *CSRF*
 

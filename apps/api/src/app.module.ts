@@ -4,8 +4,11 @@ import { ConfigModule } from './infra/config/config.module.js';
 import type { Env } from './infra/config/env.schema.js';
 import type { HttpMetrics } from './infra/metrics/http-metrics.js';
 import { MetricsModule } from './infra/metrics/metrics.module.js';
+import { OpenApiModule } from './infra/openapi/openapi.controller.js';
 import { PrismaModule } from './infra/prisma/prisma.module.js';
 import { RedisModule } from './infra/redis/redis.module.js';
+import { AuditModule } from './modules/audit/audit.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { SessionModule } from './modules/auth/session/session.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
@@ -24,7 +27,11 @@ export class AppModule {
         PrismaModule,
         RedisModule,
         SessionModule,
+        AuditModule,
         HealthModule,
+        AuthModule,
+        // OpenAPI document only in development (API_SPECIFICATION.md).
+        ...(env.NODE_ENV === 'development' ? [OpenApiModule] : []),
         ...extraModules,
       ],
     };
