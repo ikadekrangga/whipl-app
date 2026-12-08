@@ -307,7 +307,7 @@
 - **Definition of Done:** DoD global.
 
 ### T6.2 — Lesson publik
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — lessons.int-spec 7 test (US-02 AC1/AC3, draft → 404, prev/next lewati draft, urutan visualization, cache + 304, tanpa N+1); autocannon seed:large p95 ≈ 11 ms (cache) / 34 ms (cold); verify hijau
 - **Depends on:** T6.1
 - **Objective:** `GET /series/{s}/lessons/{l}` dengan visualization, prev/next.
 - **Scope:** Modul `lessons` (bagian publik), cache, skema.
@@ -889,3 +889,4 @@
 | 2026-12-08 | T4.5 | Semantik RBAC: role bertingkat learner < author < admin (`@Roles('author')` = author atau admin; `@Roles('learner')` = pengguna mana pun yang login). Aturan di handler menggantikan aturan di controller secara utuh (`@Roles('admin')` pada method di controller `@Public()` tetap admin-only). Urutan guard global: Session → Roles (401/403) → CSRF → RateLimit, sehingga request tanpa sesi ke route terlindungi mendapat 401 sebelum cek CSRF. Route tanpa dekorator ditolak 403 saat runtime (dan log error) selain gagal di test pemindaian | — |
 | 2026-12-08 | T5.1 | Keputusan pemilik: `toJsonSchema` memakai `z.toJSONSchema` bawaan zod 4 (bukan `zod-to-json-schema`, yang tidak mendukung zod 4), dan `@vitest/coverage-v8` 5.1.2 (dev) ditambahkan. Threshold 90% (lines/functions/branches/statements) kini ditegakkan oleh `pnpm test` di `visualizer-engine` dan `shared` (`vitest.config.ts`); threshold api (80%) dan web (60%) belum dipasang | Pasang saat modul domain api/web bertambah (T6.x/T7.x) |
 | 2026-12-08 | T5.1 | CLI demo: logika di `src/cli/demo.ts` (teruji), entry `src/cli/bin.ts` mendeklarasikan `process` secara lokal karena engine tidak memakai typing Node; keduanya tidak diekspor dari paket. `pnpm --filter visualizer-engine demo <type> [configJson] [maxFrames]`. `uuidv7` (shared) ditulis ulang dengan `DataView` tanpa perubahan perilaku agar tidak ada cabang mati (coverage branch) | — |
+| 2026-12-08 | T6.2 | Kunci cache lesson publik memakai slug, `lesson:{seriesSlug}:{lessonSlug}`, bukan `lesson:{id}` seperti di `SYSTEM_ARCHITECTURE.md` §8, karena route hanya mengenal slug (id baru diketahui setelah query). CMS (T6.3+) harus menghapus kunci lesson yang berubah beserta tetangga prev/next-nya (pola `lesson:{seriesSlug}:*`) dan `catalog:series:{slug}`. `relationLoadStrategy: 'join'` butuh preview feature `relationJoins`, jadi lesson + visualization dimuat dengan satu panggilan Prisma (3 statement SQL tetap, tanpa N+1) | Setujui kunci slug atau minta §8 diubah |
