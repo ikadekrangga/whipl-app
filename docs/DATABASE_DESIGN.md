@@ -226,7 +226,7 @@ UNIQUE (`provider`, `provider_subject`); FK `user_id` → `users.id` ON DELETE C
 ### 3.9 `snippets`
 
 - `title` 1–100 karakter; `code` maks. 20.000 karakter (CHECK `char_length(code) <= 20000`).
-- Kuota 200 snippet per pengguna ditegakkan di service dalam transaksi `SERIALIZABLE`: `SELECT count(*) ... FOR UPDATE` pada baris user.
+- Kuota 200 snippet per pengguna ditegakkan di service dalam satu transaksi (READ COMMITTED): `SELECT … FROM users … FOR UPDATE` mengunci baris user, lalu `count(*)` dan insert. Request paralel milik pengguna yang sama mengantre di lock itu, jadi `count` selalu melihat insert yang sudah commit.
 - FK `lesson_id` ON DELETE SET NULL.
 
 ### 3.10 `audit_logs`
