@@ -1,5 +1,6 @@
 import { type DynamicModule, Module, type Type } from '@nestjs/common';
 
+import { RateLimitModule } from './common/rate-limit/rate-limit.module.js';
 import { ConfigModule } from './infra/config/config.module.js';
 import type { Env } from './infra/config/env.schema.js';
 import type { HttpMetrics } from './infra/metrics/http-metrics.js';
@@ -26,6 +27,7 @@ export class AppModule {
         MetricsModule.forRoot(metrics),
         PrismaModule,
         RedisModule,
+        RateLimitModule,
         SessionModule,
         AuditModule,
         HealthModule,

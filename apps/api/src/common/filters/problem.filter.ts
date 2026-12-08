@@ -62,6 +62,7 @@ export class ProblemFilter implements ExceptionFilter {
       this.options.reportError(exception, { requestId: request.id });
     }
 
+    if (exception instanceof AppError) void reply.headers(exception.headers);
     void reply
       .status(problem.status)
       .header('Content-Type', 'application/problem+json; charset=utf-8')

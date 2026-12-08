@@ -191,7 +191,7 @@
 - **Definition of Done:** DoD global + dokumentasi OpenAPI untuk endpoint auth muncul di `/api/v1/docs` (dev).
 
 ### T4.3 — Rate limiting dan lockout
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — `test/auth/rate-limit.int-spec.ts` (US-09 AC2, register ke-6 → 429, XFF palsu diabaikan, lockout 20 gagal/jam + notifikasi sekali, Lua atomik 20 paralel → 5); verify hijau
 - **Depends on:** T4.2
 - **Objective:** Mencegah brute force dan penyalahgunaan endpoint.
 - **Scope:** `RateLimitService` (sliding window Redis, skrip Lua atomik), dekorator `@RateLimit(scope, limit, window, keyFn)`, aturan di `API_SPECIFICATION.md` §5, lockout email + notifikasi (notifikasi dikirim setelah T4.4, sediakan hook-nya).
@@ -880,3 +880,6 @@
 | 2026-12-08 | T4.2 | Token CSRF = HMAC-SHA256(`CSRF_SECRET`, sid), tanpa penyimpanan; berubah saat sid dirotasi (login/register), jadi web mengambil ulang `GET /auth/csrf` setelahnya (dicatat di `API_SPECIFICATION.md` §4.2). `Origin` wajib sama persis dengan `APP_ORIGIN`; request tulis tanpa `Origin` juga ditolak | Perhatikan di T7.x (klien web) |
 | 2026-12-08 | T4.2 | Kode error baru `invalid_credentials` (401) dan `account_disabled` (403) dari §4.2 ditambahkan ke `ERROR_CODES` dan tabel §2. `account_disabled` hanya muncul bila password benar (tidak membocorkan status akun). Endpoint `logout`, `logout-all`, `me` sementara memakai cek sesi di controller (401); `@Roles(...)` menggantikannya di T4.5. `AuditRepository` minimal (`modules/audit`) akan dibungkus `AuditService` di T4.5 | T4.5 |
 | 2026-12-08 | T4.2 | CodeQL `js/insufficient-password-hash` (high) menandai SHA-1 di `isPwnedPassword` (`password.service.ts`). Ini **false positive**: SHA-1 diwajibkan protokol range API HIBP (k-anonymity, hanya 5 karakter awal yang dikirim) dan tidak pernah disimpan; penyimpanan memakai Argon2id. Query tidak dimatikan dan kode tidak disamarkan. Alert di test diatasi dengan nilai SHA-1 fixture | Pemilik: dismiss alert di GitHub ("False positive") |
+| 2026-12-08 | T4.3 | Login dibatasi lewat `LoginThrottle` (bukan dekorator) karena **hanya percobaan gagal** yang dihitung: dicek sebelum verifikasi password (percobaan ke-6 → 429 meski password benar), login sukses me-reset hitungan email+IP. Email yang dikunci (20 gagal/jam dari IP mana pun) dijawab **429 `rate_limited` + `Retry-After`** sisa kunci, sama dengan throttle biasa (tidak membocorkan status akun). Email di key Redis berupa hash SHA-256. Notifikasi lockout: hook `LOCKOUT_NOTIFIER` (sementara log tanpa email), dikirim lewat email di T4.4 | T4.4 |
+| 2026-12-08 | T4.3 | `trustProxy` Fastify = `TRUSTED_PROXY_CIDRS` (kosong → `X-Forwarded-For` diabaikan). `.env.example` berisi `127.0.0.1/32`; saat dev, Nginx berjalan di container sehingga alamat asalnya di api (host) mungkin bukan 127.0.0.1 → semua klien dev bisa berbagi satu kunci IP. Tidak memengaruhi test/CI; perlu dicek saat stack `local:up` (T13.x) | T13.x |
+| 2026-12-08 | T4.3 | Aturan `/me/snippets` (60/menit per pengguna) dan `forgot` (3/jam per email, 10/jam per IP) dipasang di task endpoint-nya (T4.4, T9.x) memakai `@RateLimit` + `byUser`/`byIp`/`byEmailAndIp` yang sudah tersedia | T4.4, T9.x |
