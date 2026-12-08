@@ -12,6 +12,8 @@ const PASSWORD = 'kopi-susu-gula-aren';
 interface Browser {
   sid: string | null;
   csrf: string;
+  /** Client IP, sent as X-Forwarded-For through the trusted proxy (own rate-limit bucket). */
+  ip?: string;
 }
 
 function sidFrom(res: request.Response): string | null | undefined {
@@ -26,10 +28,13 @@ describe('auth endpoints (API_SPECIFICATION.md §4.2)', () => {
   let t: IntegrationApp;
   let redis: RedisService;
   let emailCounter = 0;
+  let browserCounter = 0;
   const nextEmail = () => `pengguna${(emailCounter += 1)}@example.com`;
 
   beforeAll(async () => {
-    t = await createTestApp();
+    // Requests arrive "through Nginx", so each browser has its own IP and the
+    // per-IP limits of T4.3 do not couple the tests (rate-limit.int-spec.ts covers them).
+    t = await createTestApp({ TRUSTED_PROXY_CIDRS: ['127.0.0.1/32', '::1/128'] });
     redis = t.app.get(RedisService);
   });
 
@@ -44,7 +49,12 @@ describe('auth endpoints (API_SPECIFICATION.md §4.2)', () => {
     const res = await http().get('/api/v1/auth/csrf');
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('no-store');
-    return { sid: sidFrom(res) ?? null, csrf: (res.body as { csrfToken: string }).csrfToken };
+    browserCounter += 1;
+    return {
+      sid: sidFrom(res) ?? null,
+      csrf: (res.body as { csrfToken: string }).csrfToken,
+      ip: `10.0.${Math.floor(browserCounter / 250)}.${(browserCounter % 250) + 1}`,
+    };
   }
 
   async function refreshCsrf(browser: Browser): Promise<void> {
@@ -61,7 +71,12 @@ describe('auth endpoints (API_SPECIFICATION.md §4.2)', () => {
   ): Promise<request.Response> {
     let req = http()
       .post(`/api/v1/auth/${path}`)
-      .set({ Origin: ORIGIN, 'X-CSRF-Token': browser.csrf, ...headers });
+      .set({
+        Origin: ORIGIN,
+        'X-CSRF-Token': browser.csrf,
+        ...(browser.ip === undefined ? {} : { 'X-Forwarded-For': browser.ip }),
+        ...headers,
+      });
     if (browser.sid !== null) req = req.set('Cookie', `whipl_sid=${browser.sid}`);
     const res = await (body === undefined ? req : req.send(body));
     const sid = sidFrom(res);
@@ -282,6 +297,9 @@ describe('auth endpoints (API_SPECIFICATION.md §4.2)', () => {
       const { email } = await registered();
       const browser = await openBrowser();
       const attempt = async (address: string): Promise<number> => {
+        // 41 failures exceed the login limits on purpose: clear the counters (unmeasured).
+        const counters = [...(await redis.keys('rl:*')), ...(await redis.keys('lock:*'))];
+        if (counters.length > 0) await redis.del(...counters);
         const started = performance.now();
         const res = await post(browser, 'login', {
           email: address,

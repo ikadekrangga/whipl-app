@@ -6,6 +6,7 @@ import { TransactionRunner } from '../../infra/prisma/transaction.js';
 import { type AuditContext, AuditRepository } from '../audit/audit.repository.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { toPublicUser, UsersService } from '../users/users.service.js';
+import { LoginThrottle } from './login-throttle.js';
 import { PasswordService } from './password.service.js';
 import {
   type ClientInfo,
@@ -38,6 +39,7 @@ export class AuthService {
     private readonly sessions: SessionService,
     private readonly audit: AuditRepository,
     private readonly transactions: TransactionRunner,
+    private readonly throttle: LoginThrottle,
   ) {}
 
   /** The current session's id, creating an anonymous session to bind a CSRF token to. */
@@ -81,6 +83,8 @@ export class AuthService {
   }
 
   async login(input: LoginRequest, ctx: AuthContext): Promise<SignedIn> {
+    const ip = ctx.ip ?? 'unknown';
+    await this.throttle.assertAllowed(input.email, ip);
     const user = await this.users.findByEmail(input.email);
     // Always one Argon2 verification, also for unknown emails (dummy hash).
     const valid = await this.passwords.verify(user?.passwordHash ?? null, input.password);
@@ -91,12 +95,14 @@ export class AuthService {
         user?.id ?? null,
         user === null ? 'unknown_email' : 'wrong_password',
       );
+      await this.throttle.recordFailure(input.email, ip);
       throw new AppError('invalid_credentials', { detail: 'Email atau password salah.' });
     }
     if (user.status !== 'active') {
       this.recordFailedLogin(ctx, input.email, user.id, 'account_disabled');
       throw new AppError('account_disabled', { detail: 'Akun ini dinonaktifkan.' });
     }
+    await this.throttle.recordSuccess(input.email, ip);
     await this.transactions.run(async (tx) => {
       await this.users.recordLogin(user.id, new Date(), tx);
       await this.audit.record(

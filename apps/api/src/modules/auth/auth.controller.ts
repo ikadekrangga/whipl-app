@@ -12,6 +12,8 @@ import {
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import { Public } from '../../common/decorators/public.decorator.js';
+import { RateLimit } from '../../common/rate-limit/rate-limit.decorator.js';
+import { byIp } from '../../common/rate-limit/rate-limit.keys.js';
 import { AppError } from '../../common/errors/app-error.js';
 import { ApiDoc } from '../../common/openapi/api-doc.decorator.js';
 import { csrfTokenFor } from '../../common/security/csrf-token.js';
@@ -64,6 +66,8 @@ export class AuthController {
 
   @Post('register')
   @Public()
+  // API_SPECIFICATION.md §5: 5 registrations per hour per IP.
+  @RateLimit('register', 5, 60 * 60_000, byIp)
   @HttpCode(201)
   @Header('Cache-Control', 'no-store')
   @ApiDoc({

@@ -40,6 +40,9 @@ export async function createApp(env: Env, options: CreateAppOptions = {}): Promi
     genReqId: requestIdFor,
     // On close: drop idle keep-alive connections at once, let in-flight requests finish.
     forceCloseConnections: 'idle',
+    // request.ip honours X-Forwarded-For only when the connection comes from a trusted proxy
+    // (Nginx); otherwise a client could pick its own rate-limit key.
+    trustProxy: env.TRUSTED_PROXY_CIDRS.length > 0 ? env.TRUSTED_PROXY_CIDRS : false,
   });
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule.register(env, metrics, options.extraModules),
