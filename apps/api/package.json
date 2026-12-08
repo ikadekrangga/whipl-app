@@ -17,7 +17,8 @@
     "db:migrate:dev": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate dev",
     "db:reset": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate reset --force",
     "db:seed": "prisma generate && tsc -p tsconfig.seed.json && node --env-file-if-exists=../../.env dist/seed/prisma/seed.js",
-    "db:seed:large": "prisma generate && tsc -p tsconfig.seed.json && node --env-file-if-exists=../../.env dist/seed/prisma/seed-large.js"
+    "db:seed:large": "prisma generate && tsc -p tsconfig.seed.json && node --env-file-if-exists=../../.env dist/seed/prisma/seed-large.js",
+    "create-admin": "prisma generate && tsc -p tsconfig.seed.json && node --env-file-if-exists=../../.env dist/seed/prisma/create-admin.js"
   },
   "devDependencies": {
     "@nestjs/testing": "12.6.3",

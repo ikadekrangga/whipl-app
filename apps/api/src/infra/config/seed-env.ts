@@ -35,3 +35,19 @@ export function parseSeedEnv(raw: Record<string, string | undefined>): SeedEnv {
 export function loadSeedEnv(): SeedEnv {
   return parseSeedEnv(process.env);
 }
+
+/** Environment of one-off database scripts (create-admin): only the connection. */
+export const scriptEnvSchema = z.object({
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must be a postgres:// URL'),
+});
+
+/** Reads DATABASE_URL from process.env; the message never contains the value. */
+export function loadScriptEnv(): z.infer<typeof scriptEnvSchema> {
+  const result = scriptEnvSchema.safeParse(process.env);
+  if (!result.success) {
+    throw new EnvValidationError(
+      'Invalid configuration:\n  - DATABASE_URL: must be a postgres:// URL',
+    );
+  }
+  return result.data;
+}

@@ -21,5 +21,6 @@ import { isPwnedPassword, PasswordService, PWNED_CHECK } from './password.servic
     { provide: LOCKOUT_NOTIFIER, useClass: MailLockoutNotifier },
     { provide: PWNED_CHECK, useValue: (password: string) => isPwnedPassword(password) },
   ],
+  exports: [PasswordService],
 })
 export class AuthModule {}

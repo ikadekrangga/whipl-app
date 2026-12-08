@@ -38,13 +38,18 @@ export const registerRequestSchema = z.strictObject({
 });
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 
+/**
+ * An existing password typed to prove identity (login, password change, account deletion).
+ * No length rule beyond the maximum: it never reveals which passwords are allowed.
+ */
+export const currentPasswordSchema = z
+  .string({ error: 'Password wajib diisi' })
+  .min(1, { error: 'Password wajib diisi' })
+  .max(PASSWORD_MAX_LENGTH, { error: `Password maksimal ${PASSWORD_MAX_LENGTH} karakter` });
+
 export const loginRequestSchema = z.strictObject({
   email: emailSchema,
-  // No length rule beyond the maximum: a login never reveals which passwords are allowed.
-  password: z
-    .string({ error: 'Password wajib diisi' })
-    .min(1, { error: 'Password wajib diisi' })
-    .max(PASSWORD_MAX_LENGTH, { error: `Password maksimal ${PASSWORD_MAX_LENGTH} karakter` }),
+  password: currentPasswordSchema,
 });
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 
