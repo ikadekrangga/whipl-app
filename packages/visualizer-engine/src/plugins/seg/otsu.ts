@@ -110,6 +110,7 @@ const BIMODAL_IMAGE: Grid = [
  */
 export const segOtsu = definePlugin<Config>({
   type: 'seg.otsu',
+  title: 'Threshold Otsu',
   version: 1,
   configSchema,
   defaultConfig: { image: BIMODAL_IMAGE, levels: 8 },

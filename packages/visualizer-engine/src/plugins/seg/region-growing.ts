@@ -65,6 +65,7 @@ const GRADIENT_IMAGE: Grid = [
  */
 export const segRegionGrowing = definePlugin<Config>({
   type: 'seg.region_growing',
+  title: 'Region growing',
   version: 1,
   configSchema,
   defaultConfig: { image: GRADIENT_IMAGE, seed: { y: 0, x: 0 }, tolerance: 25, connectivity: 4 },

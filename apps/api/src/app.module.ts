@@ -17,6 +17,7 @@ import { SessionModule } from './modules/auth/session/session.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { LessonsModule } from './modules/lessons/lessons.module.js';
 import { RevalidationModule } from './modules/revalidation/revalidation.module.js';
+import { VisualizationsModule } from './modules/visualizations/visualizations.module.js';
 
 @Module({})
 export class AppModule {
@@ -42,6 +43,7 @@ export class AppModule {
         AuthModule,
         CatalogModule,
         LessonsModule,
+        VisualizationsModule,
         // OpenAPI document only in development (API_SPECIFICATION.md).
         ...(env.NODE_ENV === 'development' ? [OpenApiModule] : []),
         ...extraModules,

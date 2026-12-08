@@ -54,6 +54,7 @@ function basicPlugin(op: MorphOp) {
   const erosion = op === 'erosion';
   return definePlugin<MorphConfig>({
     type: erosion ? 'morph.erosion' : 'morph.dilation',
+    title: erosion ? 'Erosi' : 'Dilasi',
     version: 1,
     configSchema: morphConfigSchema,
     defaultConfig: MORPH_DEFAULT,

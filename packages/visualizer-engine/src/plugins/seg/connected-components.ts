@@ -57,6 +57,7 @@ const BLOBS_IMAGE: Grid = [
  */
 export const segConnectedComponents = definePlugin<Config>({
   type: 'seg.connected_components',
+  title: 'Connected components',
   version: 1,
   configSchema,
   defaultConfig: { image: BLOBS_IMAGE, connectivity: 4 },

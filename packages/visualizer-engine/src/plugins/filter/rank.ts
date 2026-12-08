@@ -52,6 +52,7 @@ const NOISY_IMAGE: Grid = [
  */
 export const filterRank = definePlugin<Config>({
   type: 'filter.rank',
+  title: 'Filter rank (median, min, max)',
   version: 1,
   configSchema,
   defaultConfig: { image: NOISY_IMAGE, size: 3, padding: 'replicate', op: 'median' },

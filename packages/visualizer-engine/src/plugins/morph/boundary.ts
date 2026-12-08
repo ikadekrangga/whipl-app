@@ -7,6 +7,7 @@ import { boundaryRef } from './reference.js';
 /** Lesson S3-5: β(A) = A − (A ⊖ B). frames = H·W + 2. */
 export const morphBoundary = definePlugin<MorphConfig>({
   type: 'morph.boundary',
+  title: 'Ekstraksi batas (boundary)',
   version: 1,
   configSchema: morphConfigSchema,
   defaultConfig: MORPH_DEFAULT,

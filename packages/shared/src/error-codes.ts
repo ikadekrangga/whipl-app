@@ -18,6 +18,7 @@ export const ERROR_CODES = {
   validation_failed: { status: 422, title: 'Validasi gagal' },
   quota_exceeded: { status: 422, title: 'Kuota terlampaui' },
   token_invalid: { status: 422, title: 'Token tidak valid atau sudah kedaluwarsa' },
+  unknown_visualizer: { status: 422, title: 'Visualizer type tidak dikenal' },
   rate_limited: { status: 429, title: 'Terlalu banyak permintaan' },
   internal_error: { status: 500, title: 'Terjadi kesalahan pada server' },
   unavailable: { status: 503, title: 'Layanan sedang tidak tersedia' },

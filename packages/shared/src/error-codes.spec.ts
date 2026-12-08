@@ -21,6 +21,7 @@ describe('ERROR_CODES', () => {
       '422 validation_failed',
       '422 quota_exceeded',
       '422 token_invalid',
+      '422 unknown_visualizer',
       '429 rate_limited',
       '500 internal_error',
       '503 unavailable',

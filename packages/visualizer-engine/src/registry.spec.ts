@@ -61,6 +61,12 @@ describe('PluginRegistry', () => {
       'seg.region_growing',
     ]);
   });
+
+  it('every built-in plugin has its own title for the CMS', () => {
+    const titles = registry.list().map((p) => p.title);
+    expect(titles.every((t) => t.trim().length > 0)).toBe(true);
+    expect(new Set(titles).size).toBe(titles.length);
+  });
 });
 
 describe('runPlugin', () => {

@@ -28,6 +28,7 @@ type Config = z.infer<typeof configSchema>;
  */
 export const convSlidingWindow = definePlugin<Config>({
   type: 'conv.sliding_window',
+  title: 'Sliding window',
   version: 1,
   configSchema,
   defaultConfig: { image: EDGE_IMAGE, size: 3, padding: 'zero' },

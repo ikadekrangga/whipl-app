@@ -22,6 +22,7 @@ const MODE_LABEL = { zero: 'zero padding', replicate: 'replicate padding' } as c
  */
 export const arrayPadding = definePlugin<Config>({
   type: 'array.padding',
+  title: 'Padding',
   version: 1,
   configSchema,
   defaultConfig: { image: EXAMPLE_IMAGE, size: 1, mode: 'zero' },

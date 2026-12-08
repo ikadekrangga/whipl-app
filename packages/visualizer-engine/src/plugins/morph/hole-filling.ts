@@ -47,6 +47,7 @@ const same = (a: Grid, b: Grid): boolean =>
  */
 export const morphHoleFilling = definePlugin<Config>({
   type: 'morph.hole_filling',
+  title: 'Hole filling',
   version: 1,
   configSchema,
   defaultConfig: { image: RING_IMAGE, seed: { y: 3, x: 3 }, maxIterations: 20 },

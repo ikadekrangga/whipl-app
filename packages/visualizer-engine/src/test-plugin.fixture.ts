@@ -6,6 +6,7 @@ import { definePlugin } from './plugin.js';
 /** Test-only plugin: counts 0..n-1 in a 1×n grid, optionally throwing at step `failAt`. */
 export const counterPlugin = definePlugin({
   type: 'test.counter',
+  title: 'Penghitung (test)',
   version: 1,
   configSchema: z.strictObject({
     n: z.number().int().min(1).max(100),

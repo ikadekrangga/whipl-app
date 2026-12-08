@@ -26,6 +26,7 @@ type Config = z.infer<typeof configSchema>;
  */
 export const arraySlicing = definePlugin<Config>({
   type: 'array.slicing',
+  title: 'Slicing',
   version: 1,
   configSchema,
   defaultConfig: { image: EXAMPLE_IMAGE, y0: 0, y1: 2, x0: 1, x1: 3 },
