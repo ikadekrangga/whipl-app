@@ -5,8 +5,10 @@
 export const ERROR_CODES = {
   bad_request: { status: 400, title: 'Permintaan tidak valid' },
   unauthenticated: { status: 401, title: 'Perlu masuk terlebih dahulu' },
+  invalid_credentials: { status: 401, title: 'Email atau password salah' },
   forbidden: { status: 403, title: 'Akses ditolak' },
   csrf_invalid: { status: 403, title: 'Token CSRF tidak valid' },
+  account_disabled: { status: 403, title: 'Akun dinonaktifkan' },
   not_found: { status: 404, title: 'Tidak ditemukan' },
   conflict: { status: 409, title: 'Terjadi konflik data' },
   slug_taken: { status: 409, title: 'Slug sudah dipakai' },
