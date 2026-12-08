@@ -16,10 +16,16 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "demo": "tsc -p tsconfig.build.json && node dist/cli/bin.js"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
     "@whipl/config": "workspace:*",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@whipl/shared": "workspace:*",
+    "zod": "4.6.7"
   }
 }
