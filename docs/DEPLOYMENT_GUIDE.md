@@ -76,7 +76,8 @@ Daftar lengkap ada di `.env.example`. Semua divalidasi zod saat boot (`apps/api/
 | `API_INTERNAL_URL` | web | `http://api:4000` |
 | `CDN_BASE_URL` | web | lokal: `https://whipl.localhost` · cloud: `https://cdn.whipl.app` |
 | `PYODIDE_VERSION` | web | dikunci, mis. sama dengan manifest |
-| `MAIL_PROVIDER`, `MAIL_API_KEY`, `MAIL_FROM` | api | `resend` / `ses` / `smtp` (dev: Mailpit) |
+| `MAIL_PROVIDER`, `MAIL_API_KEY`, `MAIL_FROM` | api, worker | `resend` / `smtp` (dev: Mailpit). `ses` belum didukung (ditolak saat boot; dikerjakan bersama Lampiran C) |
+| `SMTP_URL` | api, worker | wajib untuk `smtp`, mis. `smtp://mailpit:1025` |
 | `SENTRY_DSN_WEB`, `SENTRY_DSN_API` | web, api | — |
 | `LOG_LEVEL` | api | `info` |
 | `FEATURE_HIBP_CHECK`, `FEATURE_TELEMETRY` | api/web | `true`/`false` |

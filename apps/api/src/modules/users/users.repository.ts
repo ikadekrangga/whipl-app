@@ -34,6 +34,10 @@ export class UsersRepository extends BaseRepository {
     }
   }
 
+  async updatePassword(id: string, passwordHash: string, tx?: Tx): Promise<void> {
+    await this.db(tx).user.update({ where: { id }, data: { passwordHash } });
+  }
+
   async recordLogin(id: string, at: Date, tx?: Tx): Promise<void> {
     await this.db(tx).user.update({ where: { id }, data: { lastLoginAt: at } });
   }

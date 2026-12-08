@@ -92,7 +92,7 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 **Coverage minimum:** `packages/visualizer-engine` dan `packages/shared` ≥ 90%; modul domain API ≥ 80%; web ≥ 60%. Ditegakkan di CI.
 
 **Aturan test:**
-- Test tidak bergantung pada urutan eksekusi; DB integration di-reset per file test (truncate, `apps/api/test/setup/reset.ts`). File integration berjalan satu per satu di satu database. App lengkap dengan DB asli: `createTestApp()` dari `apps/api/test/setup/app.ts`. Redis juga di-*flush* per file. Di CI, PostgreSQL dan Redis berasal dari service container (`TEST_DATABASE_URL`, `TEST_DATABASE_MIGRATION_URL`, `TEST_REDIS_URL`).
+- Test tidak bergantung pada urutan eksekusi; DB integration di-reset per file test (truncate, `apps/api/test/setup/reset.ts`). File integration berjalan satu per satu di satu database. App lengkap dengan DB asli: `createTestApp()` dari `apps/api/test/setup/app.ts`. Redis juga di-*flush* per file. Di CI, PostgreSQL, Redis, dan Mailpit berasal dari service container (`TEST_DATABASE_URL`, `TEST_DATABASE_MIGRATION_URL`, `TEST_REDIS_URL`, `TEST_SMTP_URL`, `TEST_MAILPIT_URL`). Test email (reset password, lockout) membaca email dari API Mailpit; di lokal memakai Mailpit dari `pnpm dev:infra` (`smtp://127.0.0.1:1025`, `http://127.0.0.1:8025`), jadi jalankan `pnpm dev:infra` sebelum `pnpm test`. Worker (antrean email, pembersihan token) ikut berjalan di `pnpm dev`; di luar itu: `pnpm --filter @whipl/api start:worker`.
 - Tanpa `sleep` di test; gunakan polling atau fake timer.
 - Setiap bug yang diperbaiki wajib disertai test regresi.
 - Setiap acceptance criteria di `PRD.md` dipetakan ke minimal satu test, dengan ID US di nama test, mis. `it('US-07 AC4: timeout infinite loop', ...)`.

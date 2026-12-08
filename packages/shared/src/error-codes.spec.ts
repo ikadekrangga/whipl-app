@@ -20,6 +20,7 @@ describe('ERROR_CODES', () => {
       '413 payload_too_large',
       '422 validation_failed',
       '422 quota_exceeded',
+      '422 token_invalid',
       '429 rate_limited',
       '500 internal_error',
       '503 unavailable',

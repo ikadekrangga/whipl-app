@@ -7,6 +7,9 @@ import {
   RateLimitService,
 } from '../../common/rate-limit/rate-limit.service.js';
 import { RedisService } from '../../infra/redis/redis.service.js';
+import { MailQueue } from '../mail/mail.queue.js';
+import { accountLockedEmail } from '../mail/templates.js';
+import { UsersRepository } from '../users/users.repository.js';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -25,19 +28,24 @@ export const LOGIN_FAILURES_PER_EMAIL: RateLimitRule = {
 };
 export const LOCKOUT_MS = HOUR_MS;
 
-/** Told when an email gets locked, so its owner can be warned (email sent from T4.4). */
+/** Told when an email gets locked, so its owner can be warned. */
 export interface LockoutNotifier {
   accountLocked(email: string, until: Date): Promise<void>;
 }
 export const LOCKOUT_NOTIFIER = Symbol('LOCKOUT_NOTIFIER');
 
-/** Until T4.4: only a log line, without the email address. */
-export class LogLockoutNotifier implements LockoutNotifier {
-  private readonly logger = new Logger('LockoutNotifier');
+/** Emails the owner of a locked account; unknown emails get nothing (no enumeration). */
+@Injectable()
+export class MailLockoutNotifier implements LockoutNotifier {
+  constructor(
+    private readonly users: UsersRepository,
+    private readonly mail: MailQueue,
+  ) {}
 
-  accountLocked(): Promise<void> {
-    this.logger.warn('login lockout triggered; owner notification arrives with T4.4');
-    return Promise.resolve();
+  async accountLocked(email: string, until: Date): Promise<void> {
+    const user = await this.users.findByEmail(email);
+    if (user === null) return;
+    await this.mail.send(accountLockedEmail(user.email, user.displayName, until));
   }
 }
 
@@ -74,6 +82,7 @@ export class LoginThrottle {
     // NX: the lock (and the notification) happens once, not on every later failure.
     const locked = await this.redis.set(lockKey(email), '1', 'PX', LOCKOUT_MS, 'NX');
     if (locked === 'OK') {
+      this.logger.warn('login lockout triggered');
       this.notifier.accountLocked(email, new Date(Date.now() + LOCKOUT_MS)).catch(() => {
         this.logger.warn('lockout notification failed');
       });

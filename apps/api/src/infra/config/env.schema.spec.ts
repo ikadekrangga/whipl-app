@@ -69,6 +69,15 @@ describe('parseEnv', () => {
     expect(errorOf({ ...production, MAIL_PROVIDER: 'resend' })).toContain('MAIL_API_KEY');
   });
 
+  it('requires SMTP_URL for smtp and refuses ses until it is implemented', () => {
+    const { SMTP_URL: _smtp, ...withoutSmtp } = production;
+    expect(errorOf({ ...withoutSmtp, MAIL_PROVIDER: 'smtp' })).toContain('SMTP_URL');
+    expect(errorOf({ ...production, MAIL_PROVIDER: 'ses', MAIL_API_KEY: 'k' })).toContain(
+      'ses is not supported yet',
+    );
+    expect(errorOf({ ...production, SMTP_URL: 'http://mail' })).toContain('SMTP_URL');
+  });
+
   it('parses feature flags and proxy CIDRs', () => {
     const env = parseEnv({
       ...production,

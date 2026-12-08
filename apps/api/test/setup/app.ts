@@ -7,15 +7,18 @@ import { createTestApp as createAppWithTestRoutes, type TestApp } from '../../sr
 
 export interface IntegrationApp extends TestApp {
   prisma: PrismaService;
+  /** The environment the app runs with (e.g. to start a worker against the same services). */
+  env: Env;
 }
 
 /** The full Nest app (production factory) connected to the integration database and Redis. */
 export async function createTestApp(overrides: Partial<Env> = {}): Promise<IntegrationApp> {
-  const t = await createAppWithTestRoutes({
+  const env: Env = {
     ...testEnv,
     DATABASE_URL: inject('databaseUrl'),
     REDIS_URL: inject('redisUrl'),
     ...overrides,
-  });
-  return { ...t, prisma: t.app.get(PrismaService) };
+  };
+  const t = await createAppWithTestRoutes(env);
+  return { ...t, env, prisma: t.app.get(PrismaService) };
 }
