@@ -5,6 +5,9 @@ import { convConvolution } from './conv/convolution.js';
 import { convCorrelation } from './conv/correlation.js';
 import { convSlidingWindow } from './conv/sliding-window.js';
 import { filterRank } from './filter/rank.js';
+import { segConnectedComponents } from './seg/connected-components.js';
+import { segOtsu } from './seg/otsu.js';
+import { segRegionGrowing } from './seg/region-growing.js';
 import { morphDilation, morphErosion } from './morph/basic.js';
 import { morphBoundary } from './morph/boundary.js';
 import { morphClosing, morphOpening } from './morph/compound.js';
@@ -32,6 +35,9 @@ export {
   morphHoleFilling,
   morphOpening,
   morphStructuringElement,
+  segConnectedComponents,
+  segOtsu,
+  segRegionGrowing,
 };
 
 /** Built-in plugins in registration order. */
@@ -52,4 +58,7 @@ export const builtinPlugins = [
   morphClosing,
   morphBoundary,
   morphHoleFilling,
+  segOtsu,
+  segConnectedComponents,
+  segRegionGrowing,
 ];

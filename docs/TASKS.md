@@ -279,7 +279,7 @@
 - **Definition of Done:** DoD global + seed diperbarui.
 
 ### T5.5 — Plugin Series S4: Segmentasi
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — 3 plugin S4 terdaftar; engine 204 test (Otsu vs referensi varians dalam kelas 200 acak, tie-break T terkecil, komponen vs union-find 200 acak); `demo seg.otsu` mencetak T optimal = 2; seed 27 visualization untuk 16 lesson; verify hijau
 - **Depends on:** T5.4
 - **Objective:** `seg.otsu` (histogram, varians antar-kelas per T, T optimal), `seg.connected_components` (BFS, konektivitas 4/8), dan `seg.region_growing` (seed + toleransi).
 - **Scope:** Plugin + test + seed lesson S4.

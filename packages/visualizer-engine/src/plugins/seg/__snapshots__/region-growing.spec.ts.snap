@@ -1,0 +1,334 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`seg.region_growing > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 0,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          20,
+          25,
+          30,
+          200,
+          210,
+        ],
+        [
+          22,
+          28,
+          35,
+          205,
+          215,
+        ],
+        [
+          25,
+          30,
+          40,
+          90,
+          220,
+        ],
+        [
+          30,
+          35,
+          45,
+          95,
+          225,
+        ],
+        [
+          120,
+          125,
+          130,
+          210,
+          230,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 0,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "daerah",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Daerah dimulai dari seed (0, 0) = 20. Tetangga-4 q ikut masuk jika |f(q) − 20| ≤ 25, yaitu 0–45.",
+  "vars": {
+    "T": "25",
+    "antrean": "[(0, 0)]",
+    "f(seed)": "20",
+    "seed": "(0, 0)",
+  },
+}
+`;
+
+exports[`seg.region_growing > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          20,
+          25,
+          30,
+          200,
+          210,
+        ],
+        [
+          22,
+          28,
+          35,
+          205,
+          215,
+        ],
+        [
+          25,
+          30,
+          40,
+          90,
+          220,
+        ],
+        [
+          30,
+          35,
+          45,
+          95,
+          225,
+        ],
+        [
+          120,
+          125,
+          130,
+          210,
+          230,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "daerah",
+    },
+  ],
+  "index": 13,
+  "line": null,
+  "narration": "Selesai: antrean kosong, daerah berisi 12 piksel. Hasilnya bergantung pada seed dan T.",
+  "vars": {
+    "T": "25",
+    "f(seed)": "20",
+    "seed": "(0, 0)",
+    "ukuran": "12",
+  },
+}
+`;
+
+exports[`seg.region_growing > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 3,
+          "r": 1,
+          "state": "mismatch",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "match",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          20,
+          25,
+          30,
+          200,
+          210,
+        ],
+        [
+          22,
+          28,
+          35,
+          205,
+          215,
+        ],
+        [
+          25,
+          30,
+          40,
+          90,
+          220,
+        ],
+        [
+          30,
+          35,
+          45,
+          95,
+          225,
+        ],
+        [
+          120,
+          125,
+          130,
+          210,
+          230,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 2,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "daerah",
+    },
+  ],
+  "index": 7,
+  "line": 5,
+  "narration": "Ambil (1, 2): 1 tetangga cukup mirip dan masuk daerah, 1 ditolak karena selisihnya lebih dari 25.",
+  "vars": {
+    "T": "25",
+    "antrean": "[(2, 1), (3, 0), (2, 2)]",
+    "f(seed)": "20",
+    "p": "(1, 2)",
+    "seed": "(0, 0)",
+  },
+}
+`;

@@ -1,4 +1,4 @@
-// Lesson content for the seed (PRD.md §5.2). Visualizations are added in Phase 5.
+// Lesson content for the seed (PRD.md §5.2), with the Series S4 visualizations (T5.5).
 import type { SeedSeries } from './types.js';
 
 export const segmentationSeries: SeedSeries = {
@@ -17,6 +17,7 @@ export const segmentationSeries: SeedSeries = {
       summary:
         'Memisahkan objek dari latar dengan satu ambang, dan memilih ambang secara otomatis dengan Otsu.',
       estimatedMinutes: 20,
+      visualizations: [{ type: 'seg.otsu', title: 'Otsu pada citra bimodal 8 level' }],
       contentMd: `*Thresholding* global memakai satu ambang $T$ untuk seluruh citra: piksel dengan $f(y, x) > T$ menjadi *foreground* (1), sisanya *background* (0). Cara ini bekerja baik jika histogram citra **bimodal**, yaitu punya dua puncak yang terpisah jelas untuk objek dan latar.
 
 Metode **Otsu** memilih $T$ secara otomatis dari histogram. Untuk setiap kandidat $T$, piksel dibagi menjadi dua kelas: kelas 0 ($f \\le T$) dan kelas 1 ($f > T$). Misalkan $\\omega_0, \\omega_1$ adalah proporsi piksel di tiap kelas dan $\\mu_0, \\mu_1$ rata-rata intensitasnya. Varians antarkelasnya adalah:
@@ -33,6 +34,14 @@ Thresholding global gagal jika iluminasi tidak merata, misalnya ada bayangan di 
       summary:
         'Memberi label unik pada setiap objek terhubung dengan BFS, dan pengaruh konektivitas 4 vs 8.',
       estimatedMinutes: 20,
+      visualizations: [
+        { type: 'seg.connected_components', title: 'Labeling BFS dengan tetangga-4' },
+        {
+          type: 'seg.connected_components',
+          title: 'Labeling BFS dengan tetangga-8',
+          config: { connectivity: 8 },
+        },
+      ],
       contentMd: `*Connected components labeling* memberi nomor unik pada setiap kelompok piksel *foreground* yang saling terhubung. Hasilnya adalah citra label: 0 untuk *background*, dan 1, 2, 3, … untuk setiap objek.
 
 Arti "terhubung" ditentukan oleh **konektivitas**. Dengan **tetangga-4**, piksel hanya terhubung ke atas, bawah, kiri, dan kanan. Dengan **tetangga-8**, tetangga diagonal juga dihitung. Dua piksel yang hanya bersentuhan secara diagonal dianggap dua objek pada tetangga-4, tetapi satu objek pada tetangga-8.
@@ -52,6 +61,9 @@ Setiap piksel masuk antrian paling banyak sekali, sehingga kompleksitasnya $O(H 
       summary:
         'Menumbuhkan daerah dari titik seed selama tetangga memenuhi kriteria kemiripan intensitas.',
       estimatedMinutes: 15,
+      visualizations: [
+        { type: 'seg.region_growing', title: 'Region growing dari seed (0, 0), T = 25' },
+      ],
       contentMd: `*Region growing* membangun satu daerah mulai dari titik **seed** yang dipilih pengguna atau algoritma lain. Daerah tumbuh dengan menambahkan tetangga yang mirip, dan berhenti ketika tidak ada lagi tetangga yang memenuhi kriteria.
 
 Kriteria yang paling sederhana membandingkan intensitas tetangga $q$ dengan intensitas *seed*:
