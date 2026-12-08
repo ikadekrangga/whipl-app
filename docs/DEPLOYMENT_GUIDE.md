@@ -68,6 +68,7 @@ Daftar lengkap ada di `.env.example`. Semua divalidasi zod saat boot (`apps/api/
 | `NODE_ENV` | semua | `production` |
 | `APP_ORIGIN` | api, web | lokal: `https://whipl.localhost` · cloud: `https://whipl.app` |
 | `DATABASE_URL` | api | role `whipl_app`, `sslmode=verify-full` |
+| `DATABASE_POOL_SIZE` | api | koneksi pool per proses api (default 10); total = replika × nilai ini, harus < `max_connections` |
 | `DATABASE_MIGRATION_URL` | CI job migrasi | role `whipl_migrator` |
 | `REDIS_URL` | api | `rediss://...` (TLS) |
 | `SESSION_SECRET`, `CSRF_SECRET` | api | 32+ byte acak |

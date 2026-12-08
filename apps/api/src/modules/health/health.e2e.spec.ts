@@ -20,9 +20,13 @@ describe('health endpoints', () => {
     expect(res.body).toEqual({ status: 'ok' });
   });
 
-  it('GET /api/v1/health/ready returns 200 with a checks object', async () => {
+  it('GET /api/v1/health/ready returns 503 "degraded" when the database is down', async () => {
+    // testEnv points DATABASE_URL at a closed port (connection refused).
     const res = await request(t.app.getHttpServer()).get('/api/v1/health/ready');
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok', checks: {} });
+    expect(res.status).toBe(503);
+    expect(res.headers['content-type']).toMatch(/^application\/json/);
+    expect(res.body).toEqual({ status: 'degraded', checks: { database: 'fail' } });
+    expect(t.rawLogs()).toContain('readiness check failed: database');
+    expect(t.rawLogs()).not.toContain('whipl_app:test');
   });
 });

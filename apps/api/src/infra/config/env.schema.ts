@@ -36,6 +36,8 @@ export const apiEnvShape = {
     },
   ),
   DATABASE_URL: urlWithProtocol(['postgres:', 'postgresql:']),
+  /** Connections per api process (pg pool `max`). */
+  DATABASE_POOL_SIZE: z.coerce.number().int().min(1).max(100).default(10),
   REDIS_URL: urlWithProtocol(['redis:', 'rediss:']),
   SESSION_SECRET: z.string().optional(),
   CSRF_SECRET: z.string().optional(),

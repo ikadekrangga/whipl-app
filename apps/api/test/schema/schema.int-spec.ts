@@ -1,75 +1,18 @@
-// Schema integration tests (TASKS.md T3.1): a fresh PostgreSQL in a container, roles from
-// prisma/sql/roles.sql, `prisma migrate deploy` as whipl_migrator, then queries as whipl_app.
-import { execFile } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-
+// Schema integration tests (TASKS.md T3.1), as whipl_app against the migrated database
+// from test/setup/db.ts.
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { uuidv7 } from '@whipl/shared';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
-import { PrismaClient } from '../../generated/prisma/client.js';
-
-const POSTGRES_IMAGE =
-  'postgres:17.12-alpine3.24@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73';
-const PASSWORD = 'whipl_test';
-const apiRoot = fileURLToPath(new URL('../../../', import.meta.url));
-const prismaCli = fileURLToPath(
-  new URL('../../../node_modules/prisma/build/index.js', import.meta.url),
-);
-const run = promisify(execFile);
-
-function prisma(args: string[], migrationUrl: string): ReturnType<typeof run> {
-  return run(process.execPath, [prismaCli, ...args], {
-    cwd: apiRoot,
-    // The Prisma CLI child needs PATH etc. plus the container URL; not app configuration.
-    // eslint-disable-next-line no-restricted-properties
-    env: { ...process.env, DATABASE_MIGRATION_URL: migrationUrl },
-  });
-}
+import { PrismaClient } from '../../src/generated/prisma/client.js';
+import { runPrisma } from '../setup/db.js';
 
 describe('database schema', () => {
-  let container: StartedPostgreSqlContainer;
-  let migrationUrl: string;
   let db: PrismaClient;
   let seriesId: string;
 
   beforeAll(async () => {
-    container = await new PostgreSqlContainer(POSTGRES_IMAGE)
-      .withDatabase('whipl')
-      .withCopyFilesToContainer([
-        { source: `${apiRoot}prisma/sql/roles.sql`, target: '/whipl/roles.sql' },
-      ])
-      .start();
-    const roles = await container.exec([
-      'psql',
-      '-v',
-      'ON_ERROR_STOP=1',
-      '-U',
-      container.getUsername(),
-      '-d',
-      'whipl',
-      '-v',
-      `migrator_password=${PASSWORD}`,
-      '-v',
-      `app_password=${PASSWORD}`,
-      '-v',
-      `readonly_password=${PASSWORD}`,
-      '-f',
-      '/whipl/roles.sql',
-    ]);
-    expect(roles.exitCode, roles.output).toBe(0);
-
-    const base = `${container.getHost()}:${container.getPort()}/whipl`;
-    migrationUrl = `postgresql://whipl_migrator:${PASSWORD}@${base}`;
-    db = new PrismaClient({
-      adapter: new PrismaPg({ connectionString: `postgresql://whipl_app:${PASSWORD}@${base}` }),
-    });
-
-    // AC1: migrate deploy succeeds on an empty database.
-    await prisma(['migrate', 'deploy'], migrationUrl);
-
+    db = new PrismaClient({ adapter: new PrismaPg({ connectionString: inject('databaseUrl') }) });
     const category = await db.category.create({
       data: { id: uuidv7(), slug: 'dasar', name: 'Dasar' },
     });
@@ -77,11 +20,10 @@ describe('database schema', () => {
       data: { id: uuidv7(), categoryId: category.id, slug: 'array-dasar', title: 'Array Dasar' },
     });
     seriesId = series.id;
-  }, 180_000);
+  });
 
   afterAll(async () => {
-    await db?.$disconnect();
-    await container?.stop();
+    await db.$disconnect();
   });
 
   function lesson(slug: string, orderIndex: number, extra: { title?: string } = {}) {
@@ -89,7 +31,7 @@ describe('database schema', () => {
   }
 
   it('AC2: migrate diff between schema and database is empty', async () => {
-    const { stdout } = await prisma(
+    const { stdout } = await runPrisma(
       [
         'migrate',
         'diff',
@@ -98,7 +40,7 @@ describe('database schema', () => {
         'prisma/schema.prisma',
         '--exit-code',
       ],
-      migrationUrl,
+      inject('migrationUrl'),
     );
     expect(stdout).toContain('No difference detected');
   }, 60_000);
