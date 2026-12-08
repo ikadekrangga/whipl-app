@@ -13,6 +13,8 @@
     "db:migrate": "pnpm --filter @whipl/api db:migrate",
     "db:migrate:dev": "pnpm --filter @whipl/api db:migrate:dev",
     "db:reset": "pnpm --filter @whipl/api db:reset",
+    "db:seed": "turbo run db:seed --filter=@whipl/api",
+    "db:seed:large": "turbo run db:seed:large --filter=@whipl/api",
     "build": "turbo run build",
     "lint": "turbo run lint && eslint . && prettier --check .",
     "format": "prettier --write .",

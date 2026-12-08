@@ -14,7 +14,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate deploy",
     "db:migrate:dev": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate dev",
-    "db:reset": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate reset --force"
+    "db:reset": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate reset --force",
+    "db:seed": "prisma generate && tsc -p tsconfig.seed.json && node --env-file-if-exists=../../.env dist/seed/prisma/seed.js",
+    "db:seed:large": "prisma generate && tsc -p tsconfig.seed.json && node --env-file-if-exists=../../.env dist/seed/prisma/seed-large.js"
   },
   "devDependencies": {
     "@nestjs/testing": "12.6.3",
@@ -30,6 +32,7 @@
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-fastify": "12.6.3",
+    "@node-rs/argon2": "2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@prometheus-io/client": "0.16.1",

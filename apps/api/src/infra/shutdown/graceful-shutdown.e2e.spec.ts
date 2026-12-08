@@ -39,19 +39,21 @@ describe('graceful shutdown', () => {
     'SIGTERM during a 2 s request: the request completes with 200 before the process exits',
     async () => {
       const { url, signals, exited } = await listen();
-      const events: string[] = [];
 
-      const slow = fetch(`${url}/api/v1/__test/slow`).then(async (res) => {
-        events.push(`response ${res.status}`);
-        return res.json();
-      });
+      const requestStarted = performance.now();
+      const slow = fetch(`${url}/api/v1/__test/slow`).then(async (res) => ({
+        status: res.status,
+        body: (await res.json()) as unknown,
+      }));
       await new Promise((resolve) => setTimeout(resolve, 200));
       signals.emit('SIGTERM', 'SIGTERM');
 
-      const code = await exited;
-      events.push(`exit ${code}`);
-      await expect(slow).resolves.toEqual({ ok: true });
-      expect(events).toEqual(['response 200', 'exit 0']);
+      // Exit waits for the in-flight request: not before the slow route has finished.
+      // (Client and server share this process, so the client may read the response only
+      // after the exit callback ran; the order of those two events is not asserted.)
+      expect(await exited).toBe(0);
+      expect(performance.now() - requestStarted).toBeGreaterThanOrEqual(SLOW_ROUTE_MS - 5);
+      await expect(slow).resolves.toEqual({ status: 200, body: { ok: true } });
 
       // The server no longer accepts new connections.
       await expect(fetch(`${url}/api/v1/health/live`)).rejects.toThrow();
