@@ -199,3 +199,57 @@ export const adminLessonSchema = z.object({
   visualizations: z.array(adminVisualizationSchema),
 });
 export type AdminLesson = z.infer<typeof adminLessonSchema>;
+
+// --- Visualizations -----------------------------------------------------------
+
+/** DATABASE_DESIGN.md: visualizations.config is at most 32 KB. */
+export const VISUALIZATION_CONFIG_MAX_BYTES = 32_768;
+
+/** UTF-8 size of a string (no TextEncoder: shared has neither DOM nor Node typings). */
+function utf8Bytes(text: string): number {
+  let bytes = 0;
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 0;
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
+const configSchema = z
+  .unknown()
+  .refine((config) => config !== undefined, { error: 'Wajib diisi' })
+  .refine(
+    (config) =>
+      config === undefined || utf8Bytes(JSON.stringify(config)) <= VISUALIZATION_CONFIG_MAX_BYTES,
+    {
+      error: `Config maksimal ${VISUALIZATION_CONFIG_MAX_BYTES / 1024} KB`,
+    },
+  );
+
+/** The config itself is checked against the plugin's configSchema by the API. */
+export const visualizationCreateSchema = z.strictObject({
+  visualizerType: z.string().min(1).max(100),
+  title: optionalText(150).optional(),
+  config: configSchema,
+  /** Omitted: after the last visualization of the lesson. */
+  orderIndex: orderIndex.optional(),
+});
+export type VisualizationCreate = z.infer<typeof visualizationCreateSchema>;
+
+/** The type cannot change: delete and create instead. */
+export const visualizationUpdateSchema = z
+  .strictObject({ title: optionalText(150), config: configSchema, orderIndex })
+  .partial()
+  .refine((body) => Object.keys(body).length > 0, { error: 'Tidak ada field yang diubah' });
+export type VisualizationUpdate = z.infer<typeof visualizationUpdateSchema>;
+
+export const visualizerTypeSchema = z.object({
+  type: z.string(),
+  version: z.number().int(),
+  title: z.string(),
+  configJsonSchema: z.record(z.string(), z.unknown()),
+  defaultConfig: z.unknown(),
+});
+export type VisualizerType = z.infer<typeof visualizerTypeSchema>;
+export const visualizerTypeListSchema = z.object({ items: z.array(visualizerTypeSchema) });
+export type VisualizerTypeList = z.infer<typeof visualizerTypeListSchema>;

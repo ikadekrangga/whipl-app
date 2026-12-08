@@ -30,6 +30,7 @@ type Config = z.infer<typeof configSchema>;
 /** Lesson S1-1: shape and `img[y, x]` = row y, column x. 4 frames. */
 export const arrayIndexing = definePlugin<Config>({
   type: 'array.indexing',
+  title: 'Indexing array 2D',
   version: 1,
   configSchema,
   defaultConfig: { image: EXAMPLE_IMAGE, y: 1, x: 2 },

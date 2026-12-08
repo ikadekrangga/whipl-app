@@ -68,6 +68,7 @@ const OP_LABEL: Record<Op, string> = {
  */
 export const loopPointwise = definePlugin<Config>({
   type: 'loop.pointwise',
+  title: 'Operasi titik (pointwise)',
   version: 1,
   configSchema,
   defaultConfig: { image: EXAMPLE_IMAGE, op: 'threshold', threshold: 128 },

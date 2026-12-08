@@ -41,7 +41,7 @@
 | 404 | `not_found` | Resource tidak ada **atau bukan milik pengguna** |
 | 409 | `conflict`, `slug_taken`, `version_conflict`, `last_admin` | Konflik keadaan |
 | 413 | `payload_too_large` | Body > 256 KB |
-| 422 | `validation_failed`, `quota_exceeded`, `token_invalid` | Gagal validasi zod atau aturan bisnis; token reset tidak valid |
+| 422 | `validation_failed`, `quota_exceeded`, `token_invalid`, `unknown_visualizer` | Gagal validasi zod atau aturan bisnis; token reset tidak valid; visualizer type tidak terdaftar |
 | 429 | `rate_limited` | Disertai header `Retry-After` |
 | 500 | `internal_error` | Tidak menampilkan detail internal |
 | 503 | `unavailable` | Readiness gagal atau sedang maintenance |

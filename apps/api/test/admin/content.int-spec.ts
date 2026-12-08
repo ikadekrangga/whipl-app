@@ -4,54 +4,23 @@ import {
   adminSeriesDetailSchema,
   adminSeriesPageSchema,
   adminSeriesSchema,
-  type UserRole,
   uuidv7,
 } from '@whipl/shared';
-import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { SessionService } from '../../src/modules/auth/session/session.service.js';
 import { createTestApp, type IntegrationApp } from '../setup/app.js';
-
-interface Login {
-  userId: string;
-  sid: string;
-  csrf: string;
-}
+import { cmsClient, type Login } from '../setup/cms.js';
 
 describe('CMS content API (API_SPECIFICATION.md §4.5, US-12)', () => {
   let t: IntegrationApp;
   let author: Login;
   let admin: Login;
   let learner: Login;
+  let cms: ReturnType<typeof cmsClient>;
 
-  const http = () => request(t.app.getHttpServer());
-
-  async function login(role: UserRole): Promise<Login> {
-    const userId = uuidv7();
-    await t.prisma.user.create({
-      data: { id: userId, email: `${role}-${userId}@whipl.test`, displayName: role, role },
-    });
-    const { sid } = await t.app.get(SessionService).create({ userId, role });
-    const res = await http().get('/api/v1/auth/csrf').set('Cookie', `whipl_sid=${sid}`);
-    return { userId, sid, csrf: (res.body as { csrfToken: string }).csrfToken };
-  }
-
-  const get = (as: Login, path: string) =>
-    http().get(`/api/v1${path}`).set('Cookie', `whipl_sid=${as.sid}`);
-
-  const write = (
-    as: Login,
-    method: 'post' | 'patch' | 'delete',
-    path: string,
-    body?: object,
-    csrf: string = as.csrf,
-  ) => {
-    const req = http()
-      [method](`/api/v1${path}`)
-      .set({ Cookie: `whipl_sid=${as.sid}`, Origin: t.env.APP_ORIGIN, 'X-CSRF-Token': csrf });
-    return body === undefined ? req : req.send(body);
-  };
+  const http = () => cms.http();
+  const get = (as: Login, path: string) => cms.get(as, path);
+  const write: ReturnType<typeof cmsClient>['write'] = (...args) => cms.write(...args);
 
   async function newCategory(slug: string) {
     const res = await write(author, 'post', '/admin/categories', { slug, name: slug }).expect(201);
@@ -83,10 +52,11 @@ describe('CMS content API (API_SPECIFICATION.md §4.5, US-12)', () => {
 
   beforeAll(async () => {
     t = await createTestApp();
+    cms = cmsClient(t);
     [author, admin, learner] = await Promise.all([
-      login('author'),
-      login('admin'),
-      login('learner'),
+      cms.login('author'),
+      cms.login('admin'),
+      cms.login('learner'),
     ]);
   });
 

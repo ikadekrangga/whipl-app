@@ -19,6 +19,7 @@ import {
  */
 export const convConvolution = definePlugin<LinearConfig>({
   type: 'conv.convolution',
+  title: 'Konvolusi',
   version: 1,
   configSchema: linearConfigSchema,
   defaultConfig: LINEAR_DEFAULT,

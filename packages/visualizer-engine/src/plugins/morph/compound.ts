@@ -18,6 +18,7 @@ function compoundPlugin(kind: 'opening' | 'closing') {
     : (['dilation', 'erosion'] as const);
   return definePlugin<MorphConfig>({
     type: `morph.${kind}`,
+    title: opening ? 'Opening' : 'Closing',
     version: 1,
     configSchema: morphConfigSchema,
     defaultConfig: opening ? MORPH_DEFAULT : { ...MORPH_DEFAULT, image: CRACKED_IMAGE },

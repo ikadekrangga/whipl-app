@@ -28,6 +28,7 @@ type Config = z.infer<typeof configSchema>;
  */
 export const morphStructuringElement = definePlugin<Config>({
   type: 'morph.structuring_element',
+  title: 'Structuring element',
   version: 1,
   configSchema,
   defaultConfig: { image: BLOCK_IMAGE, se: { shape: 'cross', size: 3 }, y: 2, x: 2 },

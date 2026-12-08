@@ -170,6 +170,7 @@ Setiap visualizer type adalah satu modul di `packages/visualizer-engine/src/plug
 ```ts
 export interface VisualizerPlugin<C> {
   type: string;                        // "morph.erosion"
+  title: string;                       // nama tampilan (bahasa Indonesia) untuk CMS
   version: number;                     // naikkan bila skema config berubah
   configSchema: z.ZodType<C>;          // dipakai CMS (→ JSON Schema) dan validasi API
   defaultConfig: C;

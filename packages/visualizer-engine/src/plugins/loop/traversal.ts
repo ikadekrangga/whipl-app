@@ -15,6 +15,7 @@ type Config = z.infer<typeof configSchema>;
  */
 export const loopTraversal = definePlugin<Config>({
   type: 'loop.traversal',
+  title: 'Traversal nested loop',
   version: 1,
   configSchema,
   defaultConfig: { image: EXAMPLE_IMAGE },

@@ -9,6 +9,8 @@ import type { Frame } from './protocol.js';
 export interface VisualizerPlugin<C> {
   /** e.g. "morph.erosion". */
   type: string;
+  /** Display name in Indonesian, shown in the CMS (GET /admin/visualizer-types). */
+  title: string;
   /** Raise when the config schema changes. */
   version: number;
   /** Used by the CMS (→ JSON Schema) and to validate configs in the API. */

@@ -14,6 +14,7 @@ import {
 /** Lesson S2-2: correlation g(y, x) = Σ w(i, j)·f(y + i, x + j). frames = H·W + 2. */
 export const convCorrelation = definePlugin<LinearConfig>({
   type: 'conv.correlation',
+  title: 'Korelasi',
   version: 1,
   configSchema: linearConfigSchema,
   defaultConfig: LINEAR_DEFAULT,
