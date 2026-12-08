@@ -87,7 +87,7 @@
 - **Definition of Done:** DoD global + ukuran image dicatat di PR.
 
 ### T2.3 — Stack Compose development dan Nginx dev
-- **Status:** [ ]
+- **Status:** [~]
 - **Depends on:** T2.2
 - **Objective:** Satu perintah untuk menjalankan semua dependensi lokal di balik Nginx, meniru topologi production.
 - **Scope:** `compose.dev.yml` (postgres 17, redis 7, mailpit, nginx), konfigurasi Nginx dev (routing `/api` → api host, `/` → web host), serta script `pnpm dev:infra` dan `dev:infra:down`.
@@ -845,3 +845,7 @@
 | 2026-12-07 | T2.2 | Runtime image memakai `alpine:3.25` + binary `node` dan library C++ yang disalin dari `node:26.14.0-alpine3.25` (keduanya dipin digest), tanpa npm/yarn | Agar < 250 MB dengan margin dan mengurangi permukaan CVE |
 | 2026-12-07 | T2.2 | Docker Desktop (image store containerd) menampilkan ukuran = blob terkompresi + layer ter-unpack (api 265 MB); ukuran rootfs sebenarnya 194,6 MB | AC diukur dengan rootfs (`du -sx /`) dan ukuran terkompresi |
 | 2026-12-07 | T2.2 | Di Windows, `next build` standalone masih sesekali EPERM saat membuat symlink (±1 dari 2 percobaan); build Docker/CI (Linux) tidak terdampak | Developer Mode Windows menghilangkan masalah ini. Menunggu keputusan pemilik |
+| 2026-12-08 | T2.3 | `apps/api` belum punya script `dev`, dan `dev` web gagal karena Next.js meneruskan `--env-file-if-exists` ke `NODE_OPTIONS` proses anaknya | Ditambahkan runner kecil tanpa dependency baru: `apps/api/scripts/dev.mjs` (`tsc --watch` + `node --watch`) dan `apps/web/scripts/dev.mjs` (`process.loadEnvFile`) |
+| 2026-12-08 | T2.3 | Port host PostgreSQL bisa bentrok dengan instalasi lain (di mesin pemilik 5432 dipakai container proyek lain) | Port host dibuat bisa diatur lewat `POSTGRES_PORT` (default 5432, ditambahkan ke `.env.example`); script `dev:infra` memakai `--env-file .env`, sehingga `.env` harus disalin dulu |
+| 2026-12-08 | T2.3 | Role `whipl_app`/`whipl_migrator` di `DATABASE_URL*` belum ada di container dev; `pnpm db:migrate`/`db:seed` di `DEVELOPMENT_GUIDELINES.md` §1 belum tersedia | Dibuat di T3.1 (`roles.sql`) dan T3.x; AC3 diverifikasi untuk langkah yang sudah ada |
+| 2026-12-08 | T2.3 | `next dev` (16.5) menulis `apps/web/AGENTS.md` berisi instruksi untuk agen AI dan menulisnya ulang jika dihapus; bisa dimatikan dengan `agentRules: false` + `experimental.agentUpgrade: false` di `next.config.ts` | Belum di-commit. Menunggu keputusan pemilik: commit file itu atau matikan lewat config |
