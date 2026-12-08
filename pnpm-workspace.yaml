@@ -5,6 +5,20 @@ packages:
 saveExact: true
 savePrefix: ''
 
-# Only these dependencies may run install scripts (lefthook installs the Git hooks).
+# Install scripts: only the ones listed `true` may run.
+#   lefthook: installs the Git hooks
+#   prisma, @prisma/engines: download the schema engine used by `prisma migrate`
+# Denied: optional native builds pulled in by testcontainers (ssh2, cpu-features) and a
+# version-check postinstall (protobufjs); everything works without them.
 allowBuilds:
   lefthook: true
+  prisma: true
+  '@prisma/engines': true
+  ssh2: false
+  cpu-features: false
+  protobufjs: false
+
+# Security: @prisma/config 7.10.1 pins effect 3.20.0 (GHSA-7589-6fvf-x4pw, high).
+# Remove when a stable Prisma release ships effect >= 3.22.1.
+overrides:
+  effect: 3.22.6

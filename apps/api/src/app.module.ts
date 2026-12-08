@@ -4,6 +4,7 @@ import { ConfigModule } from './infra/config/config.module.js';
 import type { Env } from './infra/config/env.schema.js';
 import type { HttpMetrics } from './infra/metrics/http-metrics.js';
 import { MetricsModule } from './infra/metrics/metrics.module.js';
+import { PrismaModule } from './infra/prisma/prisma.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
 @Module({})
@@ -18,6 +19,7 @@ export class AppModule {
       imports: [
         ConfigModule.forRoot(env),
         MetricsModule.forRoot(metrics),
+        PrismaModule,
         HealthModule,
         ...extraModules,
       ],

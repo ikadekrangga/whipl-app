@@ -10,3 +10,5 @@ coverage
 # owner-maintained documentation, formatted by hand
 CLAUDE.md
 docs/
+apps/api/src/generated
+apps/api/prisma/migrations
