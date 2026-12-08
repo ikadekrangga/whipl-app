@@ -1,5 +1,6 @@
 import { type DynamicModule, Module, type Type } from '@nestjs/common';
 
+import { CacheModule } from './infra/cache/cache.module.js';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module.js';
 import { ConfigModule } from './infra/config/config.module.js';
 import type { Env } from './infra/config/env.schema.js';
@@ -11,6 +12,7 @@ import { RedisModule } from './infra/redis/redis.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { SessionModule } from './modules/auth/session/session.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
@@ -28,12 +30,14 @@ export class AppModule {
         MetricsModule.forRoot(metrics),
         PrismaModule,
         RedisModule,
+        CacheModule,
         RateLimitModule,
         SessionModule,
         AuditModule,
         MailModule,
         HealthModule,
         AuthModule,
+        CatalogModule,
         // OpenAPI document only in development (API_SPECIFICATION.md).
         ...(env.NODE_ENV === 'development' ? [OpenApiModule] : []),
         ...extraModules,
