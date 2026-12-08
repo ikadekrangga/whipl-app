@@ -6,4 +6,5 @@ export * from './limits.js';
 export * from './schemas/admin-content.js';
 export * from './schemas/auth.js';
 export * from './schemas/catalog.js';
+export * from './schemas/progress.js';
 export * from './uuid.js';
