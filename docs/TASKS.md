@@ -151,7 +151,7 @@
 - **Definition of Done:** DoD global.
 
 ### T3.3 — Seed data
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — seed: 2/4/16 published, idempoten, tanpa user dev di production (`test/seed/seed.int-spec.ts`); `seed:large` 81 s; verify hijau
 - **Depends on:** T3.2
 - **Objective:** Data awal sesuai `DATABASE_DESIGN.md` §7 dan PRD §5.2.
 - **Scope:** `seed.ts` idempoten (category, series, lesson, pengguna dev); `seed-large.ts`. Config visualization diisi setelah plugin tersedia (T5.x memperbarui seed); di task ini visualization belum dibuat.
@@ -868,3 +868,7 @@
 | 2026-12-08 | T3.2 | Selain *Expected Files*: `test/setup/reset.ts` (truncate per file, dipisah dari `db.ts` karena `db.ts` adalah globalSetup Vitest) dan `modules/catalog/category.repository.ts` sebagai repository contoh (dipakai lagi di T6.1). `vitest.int.config.ts` dari T3.1 diganti `vitest.config.ts` dengan dua project (`unit`, `integration`); `schema.int-spec.ts` dipindah ke `apps/api/test/schema/` sesuai `DEVELOPMENT_GUIDELINES.md` §7 | — |
 | 2026-12-08 | T3.2 | CI: job `test` menjalankan unit test saja untuk api; integration API di job `integration` (service container Postgres, `roles.sql` via `docker exec`). `pnpm test` lokal tetap menjalankan keduanya (butuh Docker) | — |
 | 2026-12-08 | T3.2 | `DATABASE_URL` di env fixture unit test diarahkan ke `127.0.0.1:1` (koneksi langsung ditolak) agar `/health/ready` → 503 teruji tanpa DB | — |
+| 2026-12-08 | T3.3 | `@node-rs/argon2` 2.2.2 ditambahkan sekarang (disebut di `SECURITY_GUIDELINES.md` §3, belum di `SYSTEM_ARCHITECTURE.md` §3) karena pengguna dev butuh hash Argon2id. Helper `src/common/security/password-hash.ts` (parameter OWASP) dipakai ulang di T4.2 | Prioritas dokumen: SECURITY_GUIDELINES > SYSTEM_ARCHITECTURE |
+| 2026-12-08 | T3.3 | Script seed memakai Prisma client langsung (bukan `*.repository.ts`) karena berada di luar aplikasi (`apps/api/prisma/`, tooling), dan dikompilasi lewat `tsconfig.seed.json` ke `dist/seed` (tanpa dependency `tsx`). Env baru `SEED_DEFAULT_PASSWORD` divalidasi di `src/infra/config/seed-env.ts` | — |
+| 2026-12-08 | T3.3 | Seed: password pengguna dev hanya diisi saat dibuat (seed ulang tidak me-reset password yang sudah diganti). `seed:large` memakai satu hash untuk 10.000 pengguna, dan memasukkan lesson hanya yang belum ada karena constraint deferrable `(series_id, order_index)` tidak bisa menjadi arbiter `ON CONFLICT` | — |
+| 2026-12-08 | T3.3 | Test graceful shutdown (T2.5) flaky di bawah beban (`pnpm verify` dengan integration test): urutan "response diterima klien" vs "exit" di proses yang sama tidak deterministik | Asersi diganti ke maksud test: exit 0 tidak lebih awal dari selesainya request 2 s, dan respons tetap 200 |

@@ -29,7 +29,8 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 | `pnpm test` | Unit + integration test (Vitest; integration API butuh Docker) |
 | `pnpm test:e2e` | Playwright terhadap stack Compose |
 | `pnpm test:load` | k6 (butuh env `K6_BASE_URL`) |
-| `pnpm db:migrate` / `db:seed` / `db:reset` | Prisma |
+| `pnpm db:migrate` / `db:seed` / `db:reset` | Prisma. `db:seed` idempoten: 2 category, 4 series, 16 lesson published (PRD §5.2) + pengguna dev `admin@`/`author@`/`learner@whipl.local` dengan password `SEED_DEFAULT_PASSWORD` (tidak dibuat di production). Konten lesson ada di `apps/api/prisma/seed-data/` |
+| `pnpm db:seed:large` | Data uji performa (50 series, 2.000 lesson, 10.000 pengguna, 200.000 progress) di category `uji-performa`; ±1,5 menit, menolak berjalan di production |
 | `pnpm turbo run test:unit` / `test:int --filter=@whipl/api` | Hanya unit test / hanya integration test API (`apps/api/test/**/*.int-spec.ts`; Testcontainers, butuh Docker) |
 | `pnpm verify` | **lint + typecheck + test + build**. Wajib hijau sebelum task dinyatakan selesai |
 
