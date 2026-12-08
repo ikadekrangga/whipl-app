@@ -1,0 +1,257 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`seg.otsu > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          1,
+          1,
+          2,
+          6,
+          6,
+        ],
+        [
+          1,
+          2,
+          2,
+          5,
+          6,
+        ],
+        [
+          2,
+          1,
+          1,
+          5,
+          5,
+        ],
+        [
+          1,
+          2,
+          6,
+          6,
+          5,
+        ],
+        [
+          2,
+          1,
+          5,
+          6,
+          6,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          0,
+          7,
+          6,
+          0,
+          0,
+          5,
+          7,
+          0,
+        ],
+      ],
+      "dtype": "int64",
+      "id": "hist",
+      "label": "histogram",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Histogram menghitung jumlah piksel untuk setiap level 0–7 (25 piksel). Otsu hanya butuh histogram ini.",
+  "vars": {
+    "L": "8",
+    "N": "25",
+  },
+}
+`;
+
+exports[`seg.otsu > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          1,
+          1,
+          2,
+          6,
+          6,
+        ],
+        [
+          1,
+          2,
+          2,
+          5,
+          6,
+        ],
+        [
+          2,
+          1,
+          1,
+          5,
+          5,
+        ],
+        [
+          1,
+          2,
+          6,
+          6,
+          5,
+        ],
+        [
+          2,
+          1,
+          5,
+          6,
+          6,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 0,
+          "state": "match",
+        },
+      ],
+      "data": [
+        [
+          0,
+          7,
+          6,
+          0,
+          0,
+          5,
+          7,
+          0,
+        ],
+      ],
+      "dtype": "int64",
+      "id": "hist",
+      "label": "histogram",
+    },
+    {
+      "data": [
+        [
+          0,
+          0,
+          0,
+          1,
+          1,
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          1,
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          1,
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "out",
+    },
+  ],
+  "index": 8,
+  "line": 7,
+  "narration": "T optimal = 2 (σ²_B maksimum 4.2405; bila ada nilai sama, dipilih T terkecil). Piksel dengan f > 2 menjadi 1.",
+  "vars": {
+    "T_opt": "2",
+    "var_maks": "4.2405",
+  },
+}
+`;
+
+exports[`seg.otsu > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 0,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          0,
+          7,
+          6,
+          0,
+          0,
+          5,
+          7,
+          0,
+        ],
+      ],
+      "dtype": "int64",
+      "id": "hist",
+      "label": "histogram (kelas 0 ditandai)",
+    },
+  ],
+  "index": 4,
+  "line": 5,
+  "narration": "T = 3: σ²_B = 4.2405, tidak lebih besar dari maksimum 4.2405 (T_opt tetap 2; jika sama, T terkecil dipertahankan).",
+  "vars": {
+    "T": "3",
+    "T_opt": "2",
+    "m0": "1.4615",
+    "m1": "5.5833",
+    "var_b": "4.2405",
+    "var_maks": "4.2405",
+    "w0": "0.52",
+    "w1": "0.48",
+  },
+}
+`;

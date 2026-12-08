@@ -38,7 +38,7 @@ describe('PluginRegistry', () => {
     });
   });
 
-  it('the built-in registry holds the Series S1–S3 plugins', () => {
+  it('the built-in registry holds the Series S1–S4 plugins', () => {
     expect(registry.list().map((p) => p.type)).toEqual([
       'array.indexing',
       'array.padding',
@@ -56,6 +56,9 @@ describe('PluginRegistry', () => {
       'morph.hole_filling',
       'morph.opening',
       'morph.structuring_element',
+      'seg.connected_components',
+      'seg.otsu',
+      'seg.region_growing',
     ]);
   });
 });

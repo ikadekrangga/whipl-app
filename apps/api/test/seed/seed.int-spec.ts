@@ -42,7 +42,7 @@ describe('prisma/seed.ts', () => {
       categories: 2,
       series: 4,
       lessons: 16,
-      visualizations: 23,
+      visualizations: 27,
       users: 3,
     });
     expect(await counts()).toEqual({
@@ -50,7 +50,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
-      visualizations: 23,
+      visualizations: 27,
       users: 3,
     });
 
@@ -78,7 +78,7 @@ describe('prisma/seed.ts', () => {
     expect(hits.map((hit) => hit.slug)).toContain('erosi');
   });
 
-  it('attaches the Series S1–S3 visualizations with configs valid for the engine', async () => {
+  it('attaches the visualizations of all 16 lessons with configs valid for the engine', async () => {
     await seed(db, { NODE_ENV: 'test', SEED_DEFAULT_PASSWORD: PASSWORD });
     const rows = await db.visualization.findMany({
       orderBy: [
@@ -112,7 +112,12 @@ describe('prisma/seed.ts', () => {
       ['opening-dan-closing', 1, 'morph.closing'],
       ['boundary-extraction-dan-hole-filling', 0, 'morph.boundary'],
       ['boundary-extraction-dan-hole-filling', 1, 'morph.hole_filling'],
+      ['thresholding-dan-otsu', 0, 'seg.otsu'],
+      ['connected-components-bfs', 0, 'seg.connected_components'],
+      ['connected-components-bfs', 1, 'seg.connected_components'],
+      ['region-growing', 0, 'seg.region_growing'],
     ]);
+    expect(new Set(rows.map((v) => v.lesson.slug)).size).toBe(16);
     for (const row of rows) {
       const plugin = registry.get(row.visualizerType);
       expect(row.visualizerVersion).toBe(plugin.version);
@@ -132,6 +137,7 @@ describe('prisma/seed.ts', () => {
     );
     expect(bySlug('sliding-window')[1]?.config).toMatchObject({ padding: 'none' });
     expect(bySlug('erosi')[1]?.config).toMatchObject({ se: { shape: 'cross', size: 3 } });
+    expect(bySlug('connected-components-bfs')[1]?.config).toMatchObject({ connectivity: 8 });
   });
 
   it('refuses a visualization the engine does not accept', () => {
@@ -171,7 +177,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
-      visualizations: 23,
+      visualizations: 27,
       users: 0,
     });
   });
