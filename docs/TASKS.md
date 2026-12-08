@@ -167,7 +167,7 @@
 ## Phase 4 — Authentication & Authorization
 
 ### T4.1 — Redis dan session store
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — `test/auth/session*.int-spec.ts` (Redis asli: rotate, revokeAll, idle/absolut dengan fake time, SCAN tanpa sid mentah) + `/health/ready` cek Redis; verify hijau
 - **Depends on:** T3.3
 - **Objective:** Penyimpanan sesi server-side yang bisa dicabut.
 - **Scope:** Modul Redis (ioredis, TLS di prod), `SessionService` (create, get, touch, rotate, revoke, revokeAllForUser), cookie helper, dan cek Redis di `/health/ready`.
@@ -872,3 +872,6 @@
 | 2026-12-08 | T3.3 | Script seed memakai Prisma client langsung (bukan `*.repository.ts`) karena berada di luar aplikasi (`apps/api/prisma/`, tooling), dan dikompilasi lewat `tsconfig.seed.json` ke `dist/seed` (tanpa dependency `tsx`). Env baru `SEED_DEFAULT_PASSWORD` divalidasi di `src/infra/config/seed-env.ts` | — |
 | 2026-12-08 | T3.3 | Seed: password pengguna dev hanya diisi saat dibuat (seed ulang tidak me-reset password yang sudah diganti). `seed:large` memakai satu hash untuk 10.000 pengguna, dan memasukkan lesson hanya yang belum ada karena constraint deferrable `(series_id, order_index)` tidak bisa menjadi arbiter `ON CONFLICT` | — |
 | 2026-12-08 | T3.3 | Test graceful shutdown (T2.5) flaky di bawah beban (`pnpm verify` dengan integration test): urutan "response diterima klien" vs "exit" di proses yang sama tidak deterministik | Asersi diganti ke maksud test: exit 0 tidak lebih awal dari selesainya request 2 s, dan respons tetap 200 |
+| 2026-12-08 | T4.1 | Dependency: `ioredis` 6.1.1 (disebut di scope T4.1) dan `@testcontainers/redis` 12.2.2 (dev). Harness integrasi kini juga menyediakan Redis (Testcontainers lokal, service container `redis` di job CI `integration`), di-*flush* per file | — |
+| 2026-12-08 | T4.1 | Sesi bisa anonim (`userId`/`role` null) agar T4.2 bisa mengikat token CSRF ke sesi sebelum login (`API_SPECIFICATION.md` §4.2 `GET /auth/csrf`). `rotate` membuat sesi baru (`createdAt` baru) dan menghapus yang lama. Hash sid memakai SHA-256 biasa sesuai `DATABASE_DESIGN.md` §5; `SESSION_SECRET` belum dipakai | — |
+| 2026-12-08 | T4.1 | Bila Redis tidak tersedia: api tetap start (koneksi di latar, `/health/ready` → 503 `redis: fail`), `SessionGuard` memperlakukan request sebagai anonim (gagal tertutup untuk route terlindungi), dan cookie tidak dihapus. Cookie sesi yang tidak dikenal/kedaluwarsa dihapus lewat `Set-Cookie` Max-Age=0 | — |

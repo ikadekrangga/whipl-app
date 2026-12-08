@@ -8,8 +8,10 @@ import {
   Module,
   Param,
   Post,
+  Req,
 } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import type { FastifyRequest } from 'fastify';
 
 import { createApp } from '../app.factory.js';
 import { AppError } from '../common/errors/app-error.js';
@@ -45,6 +47,12 @@ class TestRoutesController {
   echo(@Body() body: unknown): { ok: true } {
     this.logger.info({ body }, 'test body received');
     return { ok: true };
+  }
+
+  /** What SessionGuard put on the request. */
+  @Get('session')
+  session(@Req() request: FastifyRequest): FastifyRequest['session'] {
+    return request.session;
   }
 
   @Get('slow')
