@@ -1,0 +1,330 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`array.padding > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "pad",
+      "label": "pad (zero padding, 5×5)",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Citra 3×3 diberi bingkai p = 1 di setiap sisi, jadi pad berukuran 5×5.",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "mode": "zero",
+    "p": "1",
+  },
+}
+`;
+
+exports[`array.padding > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 3,
+          "state": "window",
+        },
+      ],
+      "data": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          12,
+          200,
+          45,
+          0,
+        ],
+        [
+          0,
+          130,
+          90,
+          255,
+          0,
+        ],
+        [
+          0,
+          0,
+          127,
+          128,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "pad",
+      "label": "pad (zero padding, 5×5)",
+    },
+  ],
+  "index": 6,
+  "line": 1,
+  "narration": "Selesai: piksel asli ada di tengah (kotak window), bingkainya hasil zero padding.",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "mode": "zero",
+    "p": "1",
+  },
+}
+`;
+
+exports[`array.padding > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 1,
+          "state": "read",
+        },
+        {
+          "c": 1,
+          "r": 1,
+          "state": "read",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "read",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 2,
+          "state": "written",
+        },
+        {
+          "c": 1,
+          "r": 2,
+          "state": "written",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "written",
+        },
+        {
+          "c": 3,
+          "r": 2,
+          "state": "written",
+        },
+        {
+          "c": 4,
+          "r": 2,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          12,
+          200,
+          45,
+          0,
+        ],
+        [
+          0,
+          130,
+          90,
+          255,
+          0,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "pad",
+      "label": "pad (zero padding, 5×5)",
+    },
+  ],
+  "index": 3,
+  "line": 5,
+  "narration": "Baris 2 pad: bagian tengah disalin dari baris 1 img, tepi kiri-kanan diisi 0.",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "mode": "zero",
+    "p": "1",
+    "yp": "2",
+  },
+}
+`;

@@ -1,0 +1,189 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`loop.pointwise > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "bool",
+      "id": "out",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Operasi threshold: setiap piksel out dihitung hanya dari piksel img di posisi yang sama, f(r) = 1 jika r ≥ 128, selain itu 0.",
+  "vars": {
+    "T": "128",
+    "f(r)": "1 jika r ≥ 128, selain itu 0",
+    "op": "threshold",
+  },
+}
+`;
+
+exports[`loop.pointwise > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          0,
+          1,
+          0,
+        ],
+        [
+          1,
+          0,
+          1,
+        ],
+        [
+          0,
+          0,
+          1,
+        ],
+      ],
+      "dtype": "bool",
+      "id": "out",
+    },
+  ],
+  "index": 28,
+  "line": null,
+  "narration": "Selesai: 9 piksel diproses satu per satu dengan rumus yang sama.",
+  "vars": {
+    "T": "128",
+    "f(r)": "1 jika r ≥ 128, selain itu 0",
+    "op": "threshold",
+  },
+}
+`;
+
+exports[`loop.pointwise > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "read",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          0,
+          1,
+          0,
+        ],
+        [
+          1,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "bool",
+      "id": "out",
+    },
+  ],
+  "index": 14,
+  "line": 4,
+  "narration": "Baca r = img[1, 1] = 90.",
+  "vars": {
+    "T": "128",
+    "f(r)": "1 jika r ≥ 128, selain itu 0",
+    "op": "threshold",
+    "r": "90",
+    "x": "1",
+    "y": "1",
+  },
+}
+`;

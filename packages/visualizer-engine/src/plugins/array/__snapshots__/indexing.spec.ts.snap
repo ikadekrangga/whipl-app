@@ -1,0 +1,156 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`array.indexing > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+      "label": "img (3×3)",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Citra punya 3 baris dan 3 kolom, jadi shape = (3, 3).",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "x": "2",
+    "y": "1",
+  },
+}
+`;
+
+exports[`array.indexing > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 1,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+      "label": "img (3×3)",
+    },
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 0,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          255,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "nilai",
+    },
+  ],
+  "index": 3,
+  "line": 4,
+  "narration": "Perpotongan baris 1 dan kolom 2 adalah img[1, 2] = 255.",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "nilai": "255",
+    "x": "2",
+    "y": "1",
+  },
+}
+`;
+
+exports[`array.indexing > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 0,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "window",
+        },
+      ],
+      "data": [
+        [
+          12,
+          200,
+          45,
+        ],
+        [
+          130,
+          90,
+          255,
+        ],
+        [
+          0,
+          127,
+          128,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+      "label": "img (3×3)",
+    },
+  ],
+  "index": 2,
+  "line": 3,
+  "narration": "Indeks kedua memilih kolom: x = 2 adalah kolom ke-2 dari kiri.",
+  "vars": {
+    "H": "3",
+    "W": "3",
+    "x": "2",
+    "y": "1",
+  },
+}
+`;

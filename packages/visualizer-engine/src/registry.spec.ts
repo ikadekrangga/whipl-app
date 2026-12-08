@@ -38,8 +38,14 @@ describe('PluginRegistry', () => {
     });
   });
 
-  it('the built-in registry starts empty (plugins arrive in T5.2+)', () => {
-    expect(registry.list()).toEqual([]);
+  it('the built-in registry holds the Series S1 plugins', () => {
+    expect(registry.list().map((p) => p.type)).toEqual([
+      'array.indexing',
+      'array.padding',
+      'array.slicing',
+      'loop.pointwise',
+      'loop.traversal',
+    ]);
   });
 });
 

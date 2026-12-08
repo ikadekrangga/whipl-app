@@ -1,9 +1,10 @@
 import { verify } from '@node-rs/argon2';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { registry } from '@whipl/visualizer-engine';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { inject } from 'vitest';
 
-import { seed } from '../../prisma/seed.js';
+import { seed, visualizationFields } from '../../prisma/seed.js';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { truncateAll } from '../setup/reset.js';
 
@@ -24,14 +25,16 @@ describe('prisma/seed.ts', () => {
   });
 
   async function counts() {
-    const [categories, series, lessons, publishedLessons, users] = await Promise.all([
-      db.category.count(),
-      db.series.count({ where: { status: 'published' } }),
-      db.lesson.count(),
-      db.lesson.count({ where: { status: 'published' } }),
-      db.user.count(),
-    ]);
-    return { categories, series, lessons, publishedLessons, users };
+    const [categories, series, lessons, publishedLessons, visualizations, users] =
+      await Promise.all([
+        db.category.count(),
+        db.series.count({ where: { status: 'published' } }),
+        db.lesson.count(),
+        db.lesson.count({ where: { status: 'published' } }),
+        db.visualization.count(),
+        db.user.count(),
+      ]);
+    return { categories, series, lessons, publishedLessons, visualizations, users };
   }
 
   it('creates 2 categories, 4 series, 16 published lessons and 3 dev users', async () => {
@@ -39,6 +42,7 @@ describe('prisma/seed.ts', () => {
       categories: 2,
       series: 4,
       lessons: 16,
+      visualizations: 5,
       users: 3,
     });
     expect(await counts()).toEqual({
@@ -46,6 +50,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
+      visualizations: 5,
       users: 3,
     });
 
@@ -73,10 +78,42 @@ describe('prisma/seed.ts', () => {
     expect(hits.map((hit) => hit.slug)).toContain('erosi');
   });
 
+  it('attaches the Series S1 visualizations with configs valid for the engine', async () => {
+    await seed(db, { NODE_ENV: 'test', SEED_DEFAULT_PASSWORD: PASSWORD });
+    const rows = await db.visualization.findMany({
+      orderBy: [{ lesson: { orderIndex: 'asc' } }, { orderIndex: 'asc' }],
+      include: { lesson: { select: { slug: true } } },
+    });
+    expect(rows.map((v) => [v.lesson.slug, v.orderIndex, v.visualizerType])).toEqual([
+      ['array-2d-dan-indexing', 0, 'array.indexing'],
+      ['slicing-dan-padding', 0, 'array.slicing'],
+      ['slicing-dan-padding', 1, 'array.padding'],
+      ['loop-bersarang', 0, 'loop.traversal'],
+      ['operasi-per-piksel', 0, 'loop.pointwise'],
+    ]);
+    for (const row of rows) {
+      const plugin = registry.get(row.visualizerType);
+      expect(row.visualizerVersion).toBe(plugin.version);
+      expect(plugin.configSchema.safeParse(row.config).success).toBe(true);
+    }
+    expect(rows.at(-1)?.config).toMatchObject({ op: 'threshold', threshold: 128 });
+  });
+
+  it('refuses a visualization the engine does not accept', () => {
+    expect(() => visualizationFields({ type: 'array.nope', title: 'x' })).toThrow(/unknown/);
+    expect(() =>
+      visualizationFields({ type: 'array.padding', title: 'x', config: { size: 9 } }),
+    ).toThrow();
+  });
+
   it('is idempotent: seeding twice leaves the same rows and ids', async () => {
     await seed(db, { NODE_ENV: 'test', SEED_DEFAULT_PASSWORD: PASSWORD });
     const before = await counts();
     const idsBefore = await db.lesson.findMany({ select: { id: true }, orderBy: { id: 'asc' } });
+    const visualizationIdsBefore = await db.visualization.findMany({
+      select: { id: true },
+      orderBy: { id: 'asc' },
+    });
     const adminBefore = await db.user.findUniqueOrThrow({ where: { email: 'admin@whipl.local' } });
 
     await seed(db, { NODE_ENV: 'test', SEED_DEFAULT_PASSWORD: PASSWORD });
@@ -85,6 +122,9 @@ describe('prisma/seed.ts', () => {
     expect(await db.lesson.findMany({ select: { id: true }, orderBy: { id: 'asc' } })).toEqual(
       idsBefore,
     );
+    expect(
+      await db.visualization.findMany({ select: { id: true }, orderBy: { id: 'asc' } }),
+    ).toEqual(visualizationIdsBefore);
     const adminAfter = await db.user.findUniqueOrThrow({ where: { email: 'admin@whipl.local' } });
     expect(adminAfter.passwordHash).toBe(adminBefore.passwordHash);
   });
@@ -96,6 +136,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
+      visualizations: 5,
       users: 0,
     });
   });
