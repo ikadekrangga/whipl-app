@@ -193,7 +193,7 @@ UNIQUE (`provider`, `provider_subject`); FK `user_id` → `users.id` ON DELETE C
 ### 3.6 `lessons`
 
 - UNIQUE (`series_id`, `slug`).
-- UNIQUE (`series_id`, `order_index`) **DEFERRABLE INITIALLY DEFERRED** agar penukaran urutan dalam satu transaksi tidak melanggar constraint. Prisma belum mendukung constraint deferrable, jadi dibuat dengan raw SQL di file migrasi.
+- UNIQUE (`series_id`, `order_index`) **DEFERRABLE INITIALLY DEFERRED** agar penukaran urutan dalam satu transaksi tidak melanggar constraint. Prisma belum mendukung constraint deferrable, jadi dibuat dengan raw SQL di file migrasi. Di `schema.prisma` constraint ini tetap ditulis sebagai `@@unique([seriesId, orderIndex])` (nama sama) agar `prisma migrate diff` tidak melihat selisih.
 - FK `series_id` → `series.id` ON DELETE RESTRICT.
 - `content_md` maks. 100.000 karakter (CHECK).
 - `estimated_minutes` 1–240.

@@ -4,17 +4,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
     "dev": "node scripts/dev.mjs",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "prisma generate && tsc --noEmit",
+    "test": "vitest run",
+    "test:int": "vitest run --config vitest.int.config.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate deploy",
+    "db:migrate:dev": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate dev",
+    "db:reset": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate reset --force"
   },
   "devDependencies": {
     "@nestjs/testing": "12.6.3",
+    "@testcontainers/postgresql": "12.2.2",
     "@types/node": "26.6.11",
     "@types/supertest": "7.2.1",
     "@whipl/config": "workspace:*",
+    "prisma": "7.10.1",
     "supertest": "7.3.2",
     "vitest": "5.1.2"
   },
@@ -22,6 +29,8 @@
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-fastify": "12.6.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@prometheus-io/client": "0.16.1",
     "@sentry/node": "11.23.0",
     "@whipl/shared": "workspace:*",

@@ -16,7 +16,7 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev                          # web :3000, api :4000, lewat nginx: http://localhost:8080
 ```
 
-`pnpm dev:infra` menjalankan `infra/compose/compose.dev.yml` dan menunggu semua service `healthy`. Port hanya dibuka di `127.0.0.1`: PostgreSQL 5432, Redis 6379, Mailpit 1025 (SMTP) dan 8025 (UI), Nginx 8080. Jika port 5432 atau 8080 sudah dipakai, ubah `POSTGRES_PORT` (beserta port di `DATABASE_URL*`) atau `NGINX_PORT` (beserta `APP_ORIGIN` dan `CDN_BASE_URL`) di `.env`. Hentikan dengan `pnpm dev:infra:down` (data PostgreSQL tetap tersimpan di volume `whipl-dev_postgres-data`).
+`pnpm dev:infra` menjalankan `infra/compose/compose.dev.yml` dan menunggu semua service `healthy`. Port hanya dibuka di `127.0.0.1`: PostgreSQL 5432, Redis 6379, Mailpit 1025 (SMTP) dan 8025 (UI), Nginx 8080. Jika port 5432 atau 8080 sudah dipakai, ubah `POSTGRES_PORT` (beserta port di `DATABASE_URL*`) atau `NGINX_PORT` (beserta `APP_ORIGIN` dan `CDN_BASE_URL`) di `.env`. Hentikan dengan `pnpm dev:infra:down` (data PostgreSQL tetap tersimpan di volume `whipl-dev_postgres-data`). Saat volume kosong pertama kali dibuat, `infra/compose/postgres-init/10-roles.sh` menjalankan `apps/api/prisma/sql/roles.sql` untuk membuat role `whipl_migrator`, `whipl_app`, dan `whipl_readonly` (password dev `whipl_dev`). Volume lama yang dibuat sebelum T3.1 tidak punya role ini; buat ulang dengan `docker compose -f infra/compose/compose.dev.yml down -v` (menghapus data dev).
 
 ## 2. Script Standar (root `package.json`, dijalankan via Turborepo)
 
@@ -30,6 +30,7 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 | `pnpm test:e2e` | Playwright terhadap stack Compose |
 | `pnpm test:load` | k6 (butuh env `K6_BASE_URL`) |
 | `pnpm db:migrate` / `db:seed` / `db:reset` | Prisma |
+| `pnpm --filter @whipl/api test:int` | Test integrasi skema (`*.int-spec.ts`, Testcontainers; butuh Docker) |
 | `pnpm verify` | **lint + typecheck + test + build**. Wajib hijau sebelum task dinyatakan selesai |
 
 ## 3. Konvensi Kode
