@@ -4,6 +4,9 @@
   "private": true,
   "description": "Python tracer and TypeScript wrapper for the Playground worker",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

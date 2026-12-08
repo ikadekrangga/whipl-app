@@ -59,7 +59,12 @@ export default tseslint.config(
   },
   {
     // The config modules are the only places allowed to read process.env.
-    files: ['apps/api/src/infra/config/**', 'apps/web/src/lib/env.ts'],
+    // instrumentation.ts only reads NEXT_RUNTIME, which Next.js inlines at build time.
+    files: [
+      'apps/api/src/infra/config/**',
+      'apps/web/src/lib/env.ts',
+      'apps/web/src/instrumentation.ts',
+    ],
     rules: { 'no-restricted-properties': ['error', ...unsafeRawQueries] },
   },
   {

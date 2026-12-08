@@ -4,6 +4,9 @@
   "private": true,
   "description": "Design tokens shared by the web app",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
