@@ -35,7 +35,7 @@ ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.title="whipl-api" \
       org.opencontainers.image.source="https://github.com/ikadekrangga/whipl-app" \
       org.opencontainers.image.revision="${GIT_SHA}"
-ENV NODE_ENV=production PORT=4000
+ENV NODE_ENV=production PORT=4000 APP_VERSION=${GIT_SHA}
 WORKDIR /app
 COPY --from=build --chown=node:node /prod/api/package.json ./package.json
 COPY --from=build --chown=node:node /prod/api/node_modules ./node_modules

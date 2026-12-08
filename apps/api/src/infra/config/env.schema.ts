@@ -45,6 +45,8 @@ export const apiEnvShape = {
   MAIL_FROM: z.string().min(3),
   SENTRY_DSN_API: z.url().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /** Release identifier in logs and Sentry; the Docker image sets it to the git SHA. */
+  APP_VERSION: z.string().min(1).default('dev'),
   FEATURE_HIBP_CHECK: booleanFlag,
   FEATURE_TELEMETRY: booleanFlag,
   TRUSTED_PROXY_CIDRS: z
