@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "dev:infra": "docker compose --env-file .env -f infra/compose/compose.dev.yml up -d --wait",
+    "dev:infra:down": "docker compose --env-file .env -f infra/compose/compose.dev.yml down",
     "build": "turbo run build",
     "lint": "turbo run lint && eslint . && prettier --check .",
     "format": "prettier --write .",

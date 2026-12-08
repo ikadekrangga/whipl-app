@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=../../.env node_modules/next/dist/bin/next dev --port 3000",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "node --env-file-if-exists=../../.env node_modules/next/dist/bin/next start --port 3000",
     "typecheck": "tsc --noEmit",

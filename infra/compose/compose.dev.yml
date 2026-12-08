@@ -1,0 +1,57 @@
+# Development dependencies (DEVELOPMENT_GUIDELINES.md §1). Web and api run on the host
+# (`pnpm dev`) for fast hot reload; Nginx forwards to them through host.docker.internal.
+# Start: `pnpm dev:infra`, stop: `pnpm dev:infra:down`. Dev-only credentials, never reuse.
+name: whipl-dev
+
+services:
+  postgres:
+    image: postgres:17.12-alpine3.24@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_DB: whipl
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: whipl_dev
+    # Override with POSTGRES_PORT in .env if 5432 is taken (update DATABASE_URL too).
+    ports: ['127.0.0.1:${POSTGRES_PORT:-5432}:5432']
+    volumes: ['postgres-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d whipl']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    ports: ['127.0.0.1:6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    # SMTP on 1025, web UI on http://localhost:8025
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  nginx:
+    image: nginx:1.30.8-alpine3.24@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    # Override with NGINX_PORT in .env if 8080 is taken (update APP_ORIGIN and CDN_BASE_URL too).
+    ports: ['127.0.0.1:${NGINX_PORT:-8080}:80']
+    # Docker Desktop provides host.docker.internal; Linux engines need the explicit mapping.
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes:
+      - ../nginx/dev.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../nginx/snippets:/etc/nginx/snippets:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

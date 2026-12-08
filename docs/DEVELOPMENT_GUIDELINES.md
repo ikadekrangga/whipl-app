@@ -16,6 +16,8 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev                          # web :3000, api :4000, lewat nginx: http://localhost:8080
 ```
 
+`pnpm dev:infra` menjalankan `infra/compose/compose.dev.yml` dan menunggu semua service `healthy`. Port hanya dibuka di `127.0.0.1`: PostgreSQL 5432, Redis 6379, Mailpit 1025 (SMTP) dan 8025 (UI), Nginx 8080. Jika port 5432 atau 8080 sudah dipakai, ubah `POSTGRES_PORT` (beserta port di `DATABASE_URL*`) atau `NGINX_PORT` (beserta `APP_ORIGIN` dan `CDN_BASE_URL`) di `.env`. Hentikan dengan `pnpm dev:infra:down` (data PostgreSQL tetap tersimpan di volume `whipl-dev_postgres-data`).
+
 ## 2. Script Standar (root `package.json`, dijalankan via Turborepo)
 
 | Script | Fungsi |
