@@ -31,7 +31,7 @@ export function cmsClient(t: IntegrationApp) {
   /** A state-changing request with Origin and X-CSRF-Token, like the web app sends. */
   const write = (
     as: Login,
-    method: 'post' | 'patch' | 'delete',
+    method: 'post' | 'put' | 'patch' | 'delete',
     path: string,
     body?: object,
     csrf: string = as.csrf,

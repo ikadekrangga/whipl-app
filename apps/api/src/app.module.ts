@@ -16,6 +16,7 @@ import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { SessionModule } from './modules/auth/session/session.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { LessonsModule } from './modules/lessons/lessons.module.js';
+import { ProgressModule } from './modules/progress/progress.module.js';
 import { RevalidationModule } from './modules/revalidation/revalidation.module.js';
 import { VisualizationsModule } from './modules/visualizations/visualizations.module.js';
 
@@ -44,6 +45,7 @@ export class AppModule {
         CatalogModule,
         LessonsModule,
         VisualizationsModule,
+        ProgressModule,
         // OpenAPI document only in development (API_SPECIFICATION.md).
         ...(env.NODE_ENV === 'development' ? [OpenApiModule] : []),
         ...extraModules,
