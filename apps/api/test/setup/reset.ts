@@ -1,5 +1,7 @@
-// setupFiles for the integration project: every test file starts with empty tables.
+// setupFiles for the integration project: every test file starts with empty tables and
+// an empty Redis.
 import { PrismaPg } from '@prisma/adapter-pg';
+import { Redis } from 'ioredis';
 import { beforeAll, inject } from 'vitest';
 
 import { PrismaClient } from '../../src/generated/prisma/client.js';
@@ -26,4 +28,16 @@ export async function truncateAll(): Promise<void> {
   }
 }
 
-beforeAll(truncateAll);
+/** Empties the Redis database used by the tests. */
+export async function flushRedis(): Promise<void> {
+  const redis = new Redis(inject('redisUrl'));
+  try {
+    await redis.flushdb();
+  } finally {
+    redis.disconnect();
+  }
+}
+
+beforeAll(async () => {
+  await Promise.all([truncateAll(), flushRedis()]);
+});

@@ -5,6 +5,8 @@ import type { Env } from './infra/config/env.schema.js';
 import type { HttpMetrics } from './infra/metrics/http-metrics.js';
 import { MetricsModule } from './infra/metrics/metrics.module.js';
 import { PrismaModule } from './infra/prisma/prisma.module.js';
+import { RedisModule } from './infra/redis/redis.module.js';
+import { SessionModule } from './modules/auth/session/session.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
 @Module({})
@@ -20,6 +22,8 @@ export class AppModule {
         ConfigModule.forRoot(env),
         MetricsModule.forRoot(metrics),
         PrismaModule,
+        RedisModule,
+        SessionModule,
         HealthModule,
         ...extraModules,
       ],

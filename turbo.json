@@ -22,7 +22,7 @@
     "test:int": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["TEST_DATABASE_URL", "TEST_DATABASE_MIGRATION_URL"]
+      "passThroughEnv": ["TEST_DATABASE_URL", "TEST_DATABASE_MIGRATION_URL", "TEST_REDIS_URL"]
     },
     "db:seed": {
       "dependsOn": ["^build"],
