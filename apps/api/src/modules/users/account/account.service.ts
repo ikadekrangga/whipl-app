@@ -31,10 +31,11 @@ export class AccountService {
   }
 
   /**
-   * Every session of the user ends (SECURITY_GUIDELINES.md §4); this device continues with a
-   * new session id, returned for the cookie.
+   * Every session of the user ends (SECURITY_GUIDELINES.md §4). The device that asked then
+   * continues through renewSession (a separate step: the new id has nothing to do with the
+   * password).
    */
-  async changePassword(actor: Actor, body: PasswordChange): Promise<CreatedSession> {
+  async changePassword(actor: Actor, body: PasswordChange): Promise<void> {
     const user = await this.activeUser(actor);
     await this.confirmPassword(user, body.currentPassword, 'currentPassword');
     const weakness = await this.passwords.weakness(body.newPassword);
@@ -55,6 +56,11 @@ export class AccountService {
       });
     });
     await this.sessions.revokeAllForUser(user.id);
+  }
+
+  /** A fresh session id for the signed-in user (rotation after a password change). */
+  async renewSession(actor: Actor): Promise<CreatedSession> {
+    const user = await this.activeUser(actor);
     return this.sessions.create(
       { userId: user.id, role: user.role },
       { ip: actor.ip ?? undefined, userAgent: actor.userAgent ?? undefined },

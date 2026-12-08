@@ -81,8 +81,10 @@ export class AccountController {
     @Res({ passthrough: true }) reply: FastifyReply,
     @Body(new ZodPipe(passwordChangeSchema)) body: PasswordChange,
   ): Promise<void> {
-    const session = await this.account.changePassword(actorOf(request), body);
-    void reply.header('set-cookie', serializeSessionCookie(session.sid, this.env));
+    const actor = actorOf(request);
+    await this.account.changePassword(actor, body);
+    const { sid } = await this.account.renewSession(actor);
+    void reply.header('set-cookie', serializeSessionCookie(sid, this.env));
   }
 
   @Delete()
