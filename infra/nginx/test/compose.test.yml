@@ -1,0 +1,40 @@
+# Test harness for the production Nginx config (infra/nginx/test/run.sh).
+# Two whoami containers act as upstream replicas; NGINX_MODE=local swaps the Cloudflare
+# allowlist for private networks.
+name: whipl-nginx-test
+
+x-whoami: &whoami
+  image: traefik/whoami:v1.12.0@sha256:c4717a8d1f0134a7444e24f881160e033991f23027c6c5a9a3f8fd22e70d1d44
+
+services:
+  whoami-1:
+    <<: *whoami
+    hostname: whoami-1
+  whoami-2:
+    <<: *whoami
+    hostname: whoami-2
+
+  nginx:
+    image: nginx:1.30.8-alpine3.24@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    environment:
+      NGINX_MODE: ${NGINX_MODE:-local}
+      NGINX_ENVSUBST_FILTER: ^NGINX_
+      NGINX_ENTRYPOINT_QUIET_LOGS: '1'
+    volumes:
+      - ../nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../conf.d/whipl.conf:/etc/nginx/templates/whipl.conf.template:ro
+      - ../snippets:/etc/nginx/snippets:ro
+      - ./upstreams:/etc/nginx/upstreams:ro
+      - ./.certs:/etc/nginx/certs:ro
+    depends_on: [whoami-1, whoami-2]
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1/healthz']
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  # Request client on the same Docker network (private IP, like a local-prod browser).
+  client:
+    image: nginx:1.30.8-alpine3.24@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    entrypoint: ['sleep', 'infinity']
+    init: true

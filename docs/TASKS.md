@@ -99,7 +99,7 @@
 - **Definition of Done:** DoD global.
 
 ### T2.4 — Konfigurasi Nginx produksi
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — run.sh (a)–(f) + gzip + log JSON lolos 3× beruntun; nginx -t mode local & cloud; shellcheck bersih; job CI `nginx-test`
 - **Depends on:** T2.3
 - **Objective:** Reverse proxy dan load balancer production yang aman dan teruji.
 - **Scope:** Konfigurasi sesuai `DEPLOYMENT_GUIDE.md` §5: upstream dengan file include, rate limit zona `api`/`auth`, `limit_conn`, real IP Cloudflare, allowlist Cloudflare, header keamanan, blokir `/api/v1/metrics` dan `/api/revalidate`, gzip/brotli, log JSON dengan `$request_id`.
@@ -849,3 +849,7 @@
 | 2026-12-08 | T2.3 | Port host PostgreSQL dan Nginx bisa bentrok dengan instalasi lain (di mesin pemilik 5432, 5433, dan 8080 dipakai container proyek lain) | Port host dibuat bisa diatur lewat `POSTGRES_PORT` dan `NGINX_PORT` (default 5432 dan 8080, ditambahkan ke `.env.example`); script `dev:infra` memakai `--env-file .env`, sehingga `.env` harus disalin dulu |
 | 2026-12-08 | T2.3 | Role `whipl_app`/`whipl_migrator` di `DATABASE_URL*` belum ada di container dev; `pnpm db:migrate`/`db:seed` di `DEVELOPMENT_GUIDELINES.md` §1 belum tersedia | Dibuat di T3.1 (`roles.sql`) dan T3.x; AC3 diverifikasi untuk langkah yang sudah ada |
 | 2026-12-08 | T2.3 | `next dev` (16.5) menulis `apps/web/AGENTS.md` berisi instruksi untuk agen AI dan menulisnya ulang jika dihapus; bisa dimatikan dengan `agentRules: false` + `experimental.agentUpgrade: false` di `next.config.ts` | Belum di-commit. Menunggu keputusan pemilik: commit file itu atau matikan lewat config |
+| 2026-12-08 | T2.4 | Image nginx resmi (1.30.8-alpine) tidak punya modul brotli; menambahkannya berarti membangun image nginx sendiri | Pemilik (2026-12-08): gzip saja di origin; brotli di edge Cloudflare. `SYSTEM_ARCHITECTURE.md` §10.1 diperbarui |
+| 2026-12-08 | T2.4 | Upstream dengan `resolve` (re-resolve DNS runtime) membuat ±1 dari 10 request gagal 504 tanpa retry saat satu replika dimatikan | Upstream di-resolve statis saat start/reload. Konsekuensi untuk T13.2: Nginx harus start setelah container app aktif, dan `deploy.sh` selalu reload |
+| 2026-12-08 | T2.4 | Nama file sertifikat dibuat netral `certs/tls.{crt,key}` (dokumen semula `origin.pem/key`, khusus Cloudflare) agar sama untuk mkcert lokal dan Origin CA | `DEPLOYMENT_GUIDE.md` §5 diperbarui |
+| 2026-12-08 | T2.4 | Access log memakai `$uri` (tanpa query string) karena query bisa membawa token; `type` problem+json dari Nginx = `about:blank` agar tidak hard-code domain | Sesuai `SECURITY_GUIDELINES.md` §12 |

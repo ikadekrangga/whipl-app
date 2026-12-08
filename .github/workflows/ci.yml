@@ -73,3 +73,16 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
       - name: gitleaks
         run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --config .gitleaks.toml'
+
+  nginx-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: shellcheck
+        run: >-
+          docker run --rm -v "$PWD:/mnt" -w /mnt
+          koalaman/shellcheck:stable@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f
+          infra/scripts/update-cloudflare-ips.sh infra/nginx/test/run.sh
+      - name: Nginx tests (a)-(f)
+        run: bash infra/nginx/test/run.sh
