@@ -5,10 +5,16 @@ import { convConvolution } from './conv/convolution.js';
 import { convCorrelation } from './conv/correlation.js';
 import { convSlidingWindow } from './conv/sliding-window.js';
 import { filterRank } from './filter/rank.js';
+import { morphDilation, morphErosion } from './morph/basic.js';
+import { morphBoundary } from './morph/boundary.js';
+import { morphClosing, morphOpening } from './morph/compound.js';
+import { morphHoleFilling } from './morph/hole-filling.js';
+import { morphStructuringElement } from './morph/structuring-element.js';
 import { loopPointwise } from './loop/pointwise.js';
 import { loopTraversal } from './loop/traversal.js';
 
 export { isSymmetric180, KERNEL_PRESETS } from './conv/kernel.js';
+export { seMatrix } from './morph/common.js';
 export {
   arrayIndexing,
   arrayPadding,
@@ -19,6 +25,13 @@ export {
   filterRank,
   loopPointwise,
   loopTraversal,
+  morphBoundary,
+  morphClosing,
+  morphDilation,
+  morphErosion,
+  morphHoleFilling,
+  morphOpening,
+  morphStructuringElement,
 };
 
 /** Built-in plugins in registration order. */
@@ -32,4 +45,11 @@ export const builtinPlugins = [
   convCorrelation,
   convConvolution,
   filterRank,
+  morphStructuringElement,
+  morphErosion,
+  morphDilation,
+  morphOpening,
+  morphClosing,
+  morphBoundary,
+  morphHoleFilling,
 ];

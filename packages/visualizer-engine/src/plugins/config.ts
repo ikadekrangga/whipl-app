@@ -7,8 +7,8 @@ import type { Grid } from '../helpers/grid.js';
 export const MIN_SIZE = 2;
 export const MAX_SIZE = 10;
 
-/** An H×W integer matrix with 2 ≤ H, W ≤ 10 and every value in [min, max]. */
-export function matrixSchema(min: number, max: number): z.ZodType<Grid> {
+/** An H×W integer matrix with minSize ≤ H, W ≤ 10 and every value in [min, max]. */
+export function matrixSchema(min: number, max: number, minSize = MIN_SIZE): z.ZodType<Grid> {
   const row = z
     .array(
       z
@@ -17,11 +17,11 @@ export function matrixSchema(min: number, max: number): z.ZodType<Grid> {
         .min(min, { error: `Nilai minimal ${min}` })
         .max(max, { error: `Nilai maksimal ${max}` }),
     )
-    .min(MIN_SIZE, { error: `Lebar minimal ${MIN_SIZE}` })
+    .min(minSize, { error: `Lebar minimal ${minSize}` })
     .max(MAX_SIZE, { error: `Lebar maksimal ${MAX_SIZE}` });
   return z
     .array(row)
-    .min(MIN_SIZE, { error: `Tinggi minimal ${MIN_SIZE}` })
+    .min(minSize, { error: `Tinggi minimal ${minSize}` })
     .max(MAX_SIZE, { error: `Tinggi maksimal ${MAX_SIZE}` })
     .refine((rows) => rows.every((r) => r.length === rows[0]?.length), {
       error: 'Semua baris harus sama panjang',

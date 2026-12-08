@@ -1,0 +1,378 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`morph.structuring_element > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "A",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Konvensi: objek = 1 (putih), latar = 0 (hitam). Citra biner dipandang sebagai himpunan A, yaitu koordinat piksel bernilai 1 (17 piksel).",
+  "vars": {
+    "H": "7",
+    "W": "7",
+  },
+}
+`;
+
+exports[`morph.structuring_element > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 1,
+          "state": "match",
+        },
+        {
+          "c": 1,
+          "r": 2,
+          "state": "match",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "match",
+        },
+        {
+          "c": 3,
+          "r": 2,
+          "state": "match",
+        },
+        {
+          "c": 2,
+          "r": 3,
+          "state": "match",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "A",
+    },
+    {
+      "data": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "translasi",
+      "label": "(B)_z",
+    },
+  ],
+  "index": 3,
+  "line": 4,
+  "narration": "Translasi (B)_z meletakkan origin SE di z = (2, 2). Dari 5 sel yang tertutup di dalam citra, 5 menimpa objek (hijau) dan 0 menimpa latar (merah).",
+  "vars": {
+    "x": "2",
+    "y": "2",
+  },
+}
+`;
+
+exports[`morph.structuring_element > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          0,
+          1,
+          0,
+        ],
+        [
+          1,
+          1,
+          1,
+        ],
+        [
+          0,
+          1,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "B",
+    },
+    {
+      "cells": [
+        {
+          "c": 0,
+          "r": 0,
+          "state": "match",
+        },
+        {
+          "c": 1,
+          "r": 0,
+          "state": "match",
+        },
+        {
+          "c": 2,
+          "r": 0,
+          "state": "match",
+        },
+        {
+          "c": 0,
+          "r": 1,
+          "state": "match",
+        },
+        {
+          "c": 1,
+          "r": 1,
+          "state": "match",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "match",
+        },
+        {
+          "c": 0,
+          "r": 2,
+          "state": "match",
+        },
+        {
+          "c": 1,
+          "r": 2,
+          "state": "match",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "match",
+        },
+      ],
+      "data": [
+        [
+          0,
+          1,
+          0,
+        ],
+        [
+          1,
+          1,
+          1,
+        ],
+        [
+          0,
+          1,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "B_ref",
+    },
+  ],
+  "index": 2,
+  "line": 3,
+  "narration": "Refleksi B̂ memutar SE 180° terhadap origin. SE ini simetris, jadi B̂ = B.",
+  "vars": {
+    "simetris": "ya",
+  },
+}
+`;

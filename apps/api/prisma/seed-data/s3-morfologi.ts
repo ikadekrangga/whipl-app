@@ -1,4 +1,4 @@
-// Lesson content for the seed (PRD.md §5.2). Visualizations are added in Phase 5.
+// Lesson content for the seed (PRD.md §5.2), with the Series S3 visualizations (T5.4).
 import type { SeedSeries } from './types.js';
 
 export const morphologySeries: SeedSeries = {
@@ -18,6 +18,9 @@ export const morphologySeries: SeedSeries = {
       summary:
         'Foreground, background, dan structuring element beserta origin, refleksi, dan translasinya.',
       estimatedMinutes: 10,
+      visualizations: [
+        { type: 'morph.structuring_element', title: 'SE silang 3×3, refleksi, dan translasi' },
+      ],
       contentMd: `Citra biner hanya punya dua nilai: 1 untuk *foreground* (objek) dan 0 untuk *background*. Dalam morfologi, citra biner dipandang sebagai **himpunan** $A$, yaitu kumpulan koordinat piksel bernilai 1.
 
 *Structuring element* (SE) $B$ adalah himpunan kecil, biasanya digambar sebagai matriks $3 \\times 3$ atau $5 \\times 5$, dengan satu titik **origin** (umumnya di tengah). Bentuk yang umum adalah **kotak** (semua sel 1, tetangga-8) dan **silang** (hanya atas, bawah, kiri, kanan, dan pusat; tetangga-4).
@@ -32,6 +35,14 @@ Saat SE diletakkan di atas suatu piksel, sel SE yang bernilai 1 menentukan tetan
       title: 'Erosi',
       summary: 'Erosi menyusutkan objek: output 1 hanya jika seluruh SE muat di dalam foreground.',
       estimatedMinutes: 15,
+      visualizations: [
+        { type: 'morph.erosion', title: 'Erosi dengan SE kotak 3×3' },
+        {
+          type: 'morph.erosion',
+          title: 'Erosi dengan SE silang 3×3',
+          config: { se: { shape: 'cross', size: 3 } },
+        },
+      ],
       contentMd: `Erosi $A$ oleh $B$ didefinisikan sebagai himpunan posisi $z$ tempat SE yang digeser **seluruhnya muat** di dalam objek:
 $$A \\ominus B = \\{\\, z \\mid (B)_z \\subseteq A \\,\\}$$
 
@@ -47,6 +58,7 @@ Di tepi citra, perilaku bergantung pada *padding*. Dengan *zero padding*, posisi
       title: 'Dilasi',
       summary: 'Dilasi menebalkan objek: output 1 jika SE yang direfleksikan menyentuh foreground.',
       estimatedMinutes: 15,
+      visualizations: [{ type: 'morph.dilation', title: 'Dilasi dengan SE kotak 3×3' }],
       contentMd: `Dilasi $A$ oleh $B$ adalah himpunan posisi $z$ tempat refleksi SE yang digeser **menyentuh** objek setidaknya di satu titik:
 $$A \\oplus B = \\{\\, z \\mid (\\hat{B})_z \\cap A \\ne \\varnothing \\,\\}$$
 
@@ -65,6 +77,10 @@ Namun keduanya **bukan** saling invers: dilasi setelah erosi tidak selalu mengem
       summary:
         'Kombinasi erosi dan dilasi untuk menghapus noise kecil dan menutup celah tanpa mengubah ukuran objek.',
       estimatedMinutes: 15,
+      visualizations: [
+        { type: 'morph.opening', title: 'Opening menghapus noise kecil' },
+        { type: 'morph.closing', title: 'Closing menutup lubang kecil' },
+      ],
       contentMd: `**Opening** adalah erosi yang diikuti dilasi dengan SE yang sama:
 $$A \\circ B = (A \\ominus B) \\oplus B$$
 Erosi menghapus objek dan tonjolan yang lebih kecil dari SE, lalu dilasi mengembalikan ukuran objek yang tersisa. Hasilnya, *noise* kecil hilang tanpa membuat objek besar menyusut.
@@ -84,6 +100,10 @@ Dalam praktik, opening dipakai untuk membersihkan bintik *foreground* setelah *t
       summary:
         'Mengambil batas objek dengan erosi dan mengisi lubang dengan dilasi bersyarat yang diulang.',
       estimatedMinutes: 20,
+      visualizations: [
+        { type: 'morph.boundary', title: 'Batas objek: A − (A ⊖ B)' },
+        { type: 'morph.hole_filling', title: 'Hole filling dari titik (3, 3)' },
+      ],
       contentMd: `**Boundary extraction** mengambil piksel objek yang hilang setelah erosi:
 $$\\beta(A) = A - (A \\ominus B)$$
 Dengan $B$ kotak $3 \\times 3$, hasilnya adalah batas objek setebal satu piksel (tetangga-8). Dengan SE silang, batasnya terhubung tetangga-4 dan sedikit lebih tebal di sudut.

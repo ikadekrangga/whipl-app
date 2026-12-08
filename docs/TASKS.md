@@ -267,7 +267,7 @@
 - **Definition of Done:** DoD global + seed diperbarui.
 
 ### T5.4 — Plugin Series S3: Morfologi
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — 7 plugin S3 terdaftar; engine 176 test (referensi himpunan terpisah + fast-check, erosi ⊆ A ⊆ dilasi, opening/closing idempoten, phase Erosi/Dilasi); seed 23 visualization dijalankan ulang; verify hijau
 - **Depends on:** T5.3
 - **Objective:** `morph.structuring_element`, `morph.erosion`, `morph.dilation`, `morph.opening`, `morph.closing`, `morph.boundary`, dan `morph.hole_filling`.
 - **Scope:** Plugin + test + seed lesson S3.
