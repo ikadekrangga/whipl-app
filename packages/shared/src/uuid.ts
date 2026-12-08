@@ -13,8 +13,9 @@ export function uuidv7(timestampMs: number = Date.now()): string {
     bytes[i] = timestamp % 256;
     timestamp = Math.floor(timestamp / 256);
   }
-  bytes[6] = 0x70 | ((bytes[6] ?? 0) & 0x0f); // version 7
-  bytes[8] = 0x80 | ((bytes[8] ?? 0) & 0x3f); // RFC 9562 variant
+  const view = new DataView(bytes.buffer);
+  view.setUint8(6, 0x70 | (view.getUint8(6) & 0x0f)); // version 7
+  view.setUint8(8, 0x80 | (view.getUint8(8) & 0x3f)); // RFC 9562 variant
   const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
