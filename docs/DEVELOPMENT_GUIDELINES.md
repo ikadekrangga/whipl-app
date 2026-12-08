@@ -30,7 +30,7 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 | `pnpm test:e2e` | Playwright terhadap stack Compose |
 | `pnpm test:load` | k6 (butuh env `K6_BASE_URL`) |
 | `pnpm db:migrate` / `db:seed` / `db:reset` | Prisma |
-| `pnpm --filter @whipl/api test:unit` / `test:int` | Hanya unit test / hanya integration test API (`apps/api/test/**/*.int-spec.ts`; Testcontainers, butuh Docker) |
+| `pnpm turbo run test:unit` / `test:int --filter=@whipl/api` | Hanya unit test / hanya integration test API (`apps/api/test/**/*.int-spec.ts`; Testcontainers, butuh Docker) |
 | `pnpm verify` | **lint + typecheck + test + build**. Wajib hijau sebelum task dinyatakan selesai |
 
 ## 3. Konvensi Kode

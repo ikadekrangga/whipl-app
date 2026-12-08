@@ -38,7 +38,7 @@ jobs:
           turbo-cache-key: test
       # API integration tests run in the `integration` job (real PostgreSQL).
       - run: pnpm turbo run test --filter=!@whipl/api
-      - run: pnpm --filter @whipl/api test:unit
+      - run: pnpm turbo run test:unit --filter=@whipl/api
 
   integration:
     runs-on: ubuntu-24.04
@@ -69,7 +69,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -U postgres -d whipl
           -v migrator_password=whipl_ci -v app_password=whipl_ci -v readonly_password=whipl_ci
           < apps/api/prisma/sql/roles.sql
-      - run: pnpm --filter @whipl/api test:int
+      - run: pnpm turbo run test:int --filter=@whipl/api
 
   build:
     runs-on: ubuntu-24.04
