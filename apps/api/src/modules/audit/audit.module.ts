@@ -1,8 +1,9 @@
 import { Global, Module } from '@nestjs/common';
 
 import { AuditRepository } from './audit.repository.js';
+import { AuditService } from './audit.service.js';
 
-/** Audit log writer, used by every module that changes data (completed in T4.5). */
+/** Audit log writer (AuditService), used by every module that changes data. */
 @Global()
-@Module({ providers: [AuditRepository], exports: [AuditRepository] })
+@Module({ providers: [AuditRepository, AuditService], exports: [AuditService] })
 export class AuditModule {}

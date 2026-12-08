@@ -23,7 +23,7 @@ export interface AuditEvent extends AuditContext {
 
 /**
  * Append-only audit log (whipl_app may only INSERT and SELECT). Pass `tx` so the entry
- * commits with the change it describes. Minimal for T4.2; AuditService arrives in T4.5.
+ * commits with the change it describes. Other modules use AuditService.
  */
 @Injectable()
 export class AuditRepository extends BaseRepository {

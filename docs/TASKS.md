@@ -215,7 +215,7 @@
 - **Definition of Done:** DoD global.
 
 ### T4.5 — RBAC, default-deny, dan audit log
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — `test/security/route-access.int-spec.ts` (pemindaian semua route + kontrol negatif, `@Roles('admin')`: tanpa sesi 401 / learner 403, UPDATE/DELETE/TRUNCATE `audit_logs` sebagai whipl_app ditolak) + `roles.guard.spec.ts`; verify hijau
 - **Depends on:** T4.4
 - **Objective:** Otorisasi yang tidak bisa terlupa dan jejak audit yang lengkap.
 - **Scope:** Dekorator `@Public()`, `@Roles(...)`, `RolesGuard`; test yang memindai semua route dan gagal jika ada route tanpa dekorator akses; `AuditService.record(tx, event)`; event auth dipindahkan ke service ini.
@@ -886,3 +886,4 @@
 | 2026-12-08 | T4.4 | Keputusan pemilik: dependency `bullmq` 6.7.13 dan `nodemailer` 10.6.4 (+ `@types/nodemailer` 8.0.2) ditambahkan; build native opsional `msgpackr-extract` ditolak (`allowBuilds`, msgpackr memakai JS). Env baru `SMTP_URL` (wajib bila `MAIL_PROVIDER=smtp`). **SES ditunda**: `MAIL_PROVIDER=ses` ditolak saat boot dan dikerjakan bersama Lampiran C; Resend memakai `fetch` tanpa SDK | Lampiran C (SES) |
 | 2026-12-08 | T4.4 | Data job email (berisi tautan reset) tersimpan di Redis selama antre: job sukses langsung dihapus, job gagal dihapus setelah 24 jam; isi job tidak pernah di-log. `forgot` mencari pengguna dan membuat token di dalam request (bukan di worker), jadi waktu respons email terdaftar vs tidak bisa berbeda beberapa ms; respons dan isi tetap identik (US-10 AC1). Jika antrean gagal (Redis mati), `forgot` tetap 202 dan pengguna bisa meminta ulang | — |
 | 2026-12-08 | T4.4 | Worker: entrypoint `dist/worker.js` (`pnpm --filter @whipl/api start:worker`, ikut jalan di `pnpm dev`); service `worker` di compose local-prod dibuat di T13.x. Job harian `cleanup-reset-tokens` (03:00 UTC, BullMQ job scheduler, queue `maintenance`). Test integration email membutuhkan Mailpit (`pnpm dev:infra` di lokal; service container di CI) | T13.x |
+| 2026-12-08 | T4.5 | Semantik RBAC: role bertingkat learner < author < admin (`@Roles('author')` = author atau admin; `@Roles('learner')` = pengguna mana pun yang login). Aturan di handler menggantikan aturan di controller secara utuh (`@Roles('admin')` pada method di controller `@Public()` tetap admin-only). Urutan guard global: Session → Roles (401/403) → CSRF → RateLimit, sehingga request tanpa sesi ke route terlindungi mendapat 401 sebelum cek CSRF. Route tanpa dekorator ditolak 403 saat runtime (dan log error) selain gagal di test pemindaian | — |

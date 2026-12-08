@@ -14,6 +14,8 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { FastifyRequest } from 'fastify';
 
 import { createApp } from '../app.factory.js';
+import { Public } from '../common/decorators/public.decorator.js';
+import { Roles } from '../common/decorators/roles.decorator.js';
 import { SkipCsrf } from '../common/decorators/skip-csrf.decorator.js';
 import { AppError } from '../common/errors/app-error.js';
 import type { Env } from '../infra/config/env.schema.js';
@@ -25,6 +27,7 @@ export const SLOW_ROUTE_MS = 2_000;
 
 /** Test-only routes (src/test is excluded from the build, so these never ship). */
 @Controller('__test')
+@Public()
 class TestRoutesController {
   constructor(@Inject(TEST_LOGGER) private readonly logger: Logger) {}
 
@@ -55,6 +58,20 @@ class TestRoutesController {
   @Get('session')
   session(@Req() request: FastifyRequest): FastifyRequest['session'] {
     return request.session;
+  }
+
+  /** Admin-only route for the RBAC tests (US-13 AC1, API part). */
+  @Get('admin')
+  @Roles('admin')
+  admin(): { ok: true } {
+    return { ok: true };
+  }
+
+  /** Author-or-admin route: shows the role hierarchy. */
+  @Get('author')
+  @Roles('author')
+  author(): { ok: true } {
+    return { ok: true };
   }
 
   @Get('slow')

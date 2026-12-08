@@ -12,6 +12,7 @@ import {
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import { Public } from '../../common/decorators/public.decorator.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
 import { RateLimit } from '../../common/rate-limit/rate-limit.decorator.js';
 import { byIp } from '../../common/rate-limit/rate-limit.keys.js';
 import { AppError } from '../../common/errors/app-error.js';
@@ -32,7 +33,7 @@ function contextOf(request: FastifyRequest): AuthContext {
   };
 }
 
-/** The signed-in user's id, or 401. (`@Roles(...)` replaces this in T4.5.) */
+/** The signed-in user's id; routes using it are @Roles(...), so null means a bug → 401. */
 function requireUserId(request: FastifyRequest): string {
   const { userId } = request.session;
   if (userId === null) throw new AppError('unauthenticated');
@@ -117,6 +118,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @Roles('learner')
   @HttpCode(204)
   @ApiDoc({
     summary: 'Keluar: menghapus sesi ini di server',
@@ -135,6 +137,7 @@ export class AuthController {
   }
 
   @Post('logout-all')
+  @Roles('learner')
   @HttpCode(204)
   @ApiDoc({
     summary: 'Keluar dari semua perangkat',
@@ -153,6 +156,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @Roles('learner')
   @Header('Cache-Control', 'no-store')
   @ApiDoc({
     summary: 'Pengguna yang sedang masuk',
