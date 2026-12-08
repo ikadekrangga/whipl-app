@@ -75,7 +75,8 @@ check "(d) /api/revalidate -> 404" \
   test "$(curl_k -o /dev/null -w '%{http_code}' -X POST https://nginx/api/revalidate)" = 404
 
 # (e) security headers, no version leak, no HSTS in local mode, HTTP redirects to HTTPS
-headers="$(curl_k -I https://nginx/)"
+# curl prints header lines with CRLF; strip CR so exact-line matches work with any grep.
+headers="$(curl_k -I https://nginx/ | tr -d '\r')"
 for header in 'X-Content-Type-Options: nosniff' 'Referrer-Policy: strict-origin-when-cross-origin' \
   'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()' \
   'Cross-Origin-Opener-Policy: same-origin' 'Cross-Origin-Resource-Policy: same-site' \
@@ -84,7 +85,7 @@ for header in 'X-Content-Type-Options: nosniff' 'Referrer-Policy: strict-origin-
   # headers contain BRE metacharacters.
   check "(e) $header" grep -qi -- "$header" <<<"$headers"
 done
-check "(e) Server header without version" grep -qix 'server: nginx\r\?' <<<"$headers"
+check "(e) Server header without version" grep -qix 'server: nginx' <<<"$headers"
 check "(e) no HSTS in local mode" bash -c '! grep -qi "^strict-transport-security" <<<"$1"' _ "$headers"
 check "(e) HTTP redirects to HTTPS" \
   test "$(client curl -s -o /dev/null -w '%{http_code}' http://nginx/)" = 301
