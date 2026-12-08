@@ -19,6 +19,8 @@ const HIBP_TIMEOUT_MS = 3_000;
 /**
  * HIBP Pwned Passwords with k-anonymity: only the first 5 hex characters of the SHA-1
  * leave the server (SECURITY_GUIDELINES.md §2). Throws when HIBP cannot be reached.
+ * SHA-1 is dictated by the HIBP range API and is only a lookup key: it is never stored.
+ * Stored passwords use Argon2id (password-hash.ts).
  */
 export async function isPwnedPassword(
   password: string,

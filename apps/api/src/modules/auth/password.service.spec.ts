@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { hashPassword } from '../../common/security/password-hash.js';
@@ -7,11 +5,10 @@ import { parseEnv } from '../../infra/config/env.schema.js';
 import { rawTestEnv } from '../../test/env.fixture.js';
 import { isPwnedPassword, loadCommonPasswords, PasswordService } from './password.service.js';
 
-const sha1 = (value: string) => createHash('sha1').update(value).digest('hex').toUpperCase();
-
 describe('isPwnedPassword (HIBP k-anonymity)', () => {
   const password = 'kopi-susu-gula-aren';
-  const digest = sha1(password);
+  // SHA-1 of the password above, precomputed (what HIBP's range API is keyed by).
+  const digest = 'C0702428D4FC67F2AF5B1CC297FE41933F66A0B4';
 
   function fakeFetch(body: string, status = 200) {
     return vi.fn<typeof fetch>(() => Promise.resolve(new Response(body, { status })));
