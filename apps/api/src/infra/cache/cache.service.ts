@@ -64,6 +64,18 @@ export class CacheService {
     if (keys.length > 0) await this.attempt(() => this.redis.del(...keys));
   }
 
+  /** Removes every key matching a glob pattern (SCAN, never KEYS). */
+  async invalidatePattern(pattern: string): Promise<void> {
+    await this.attempt(async () => {
+      let cursor = '0';
+      do {
+        const [next, keys] = await this.redis.scan(cursor, 'MATCH', pattern, 'COUNT', 200);
+        if (keys.length > 0) await this.redis.del(...keys);
+        cursor = next;
+      } while (cursor !== '0');
+    });
+  }
+
   private async read<S extends z.ZodType>(
     key: string,
     schema: S,

@@ -7,7 +7,7 @@ describe('catalog schemas', () => {
     expect(slugSchema.safeParse(slug).success).toBe(true);
   });
 
-  it.each(['', 'Erosi', 'a_b', '-a', 'a--b', 'a'.repeat(101)])('rejects the slug "%s"', (slug) => {
+  it.each(['', 'Erosi', 'a_b', '-a', 'a--b', 'a'.repeat(81)])('rejects the slug "%s"', (slug) => {
     expect(slugSchema.safeParse(slug).success).toBe(false);
   });
 

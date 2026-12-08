@@ -42,6 +42,8 @@ export const apiEnvShape = {
   SESSION_SECRET: z.string().optional(),
   CSRF_SECRET: z.string().optional(),
   REVALIDATE_SECRET: z.string().optional(),
+  /** How the api reaches the web server for on-demand revalidation (§4.6); unset: skipped. */
+  WEB_INTERNAL_URL: urlWithProtocol(['http:', 'https:']).optional(),
   MAIL_PROVIDER: z.enum(['resend', 'ses', 'smtp']),
   MAIL_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().min(3),
