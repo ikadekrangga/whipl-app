@@ -42,7 +42,7 @@ describe('prisma/seed.ts', () => {
       categories: 2,
       series: 4,
       lessons: 16,
-      visualizations: 15,
+      visualizations: 23,
       users: 3,
     });
     expect(await counts()).toEqual({
@@ -50,7 +50,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
-      visualizations: 15,
+      visualizations: 23,
       users: 3,
     });
 
@@ -78,7 +78,7 @@ describe('prisma/seed.ts', () => {
     expect(hits.map((hit) => hit.slug)).toContain('erosi');
   });
 
-  it('attaches the Series S1 and S2 visualizations with configs valid for the engine', async () => {
+  it('attaches the Series S1–S3 visualizations with configs valid for the engine', async () => {
     await seed(db, { NODE_ENV: 'test', SEED_DEFAULT_PASSWORD: PASSWORD });
     const rows = await db.visualization.findMany({
       orderBy: [
@@ -104,6 +104,14 @@ describe('prisma/seed.ts', () => {
       ['filter-linear', 3, 'conv.convolution'],
       ['filter-linear', 4, 'conv.convolution'],
       ['filter-non-linear', 0, 'filter.rank'],
+      ['citra-biner-dan-structuring-element', 0, 'morph.structuring_element'],
+      ['erosi', 0, 'morph.erosion'],
+      ['erosi', 1, 'morph.erosion'],
+      ['dilasi', 0, 'morph.dilation'],
+      ['opening-dan-closing', 0, 'morph.opening'],
+      ['opening-dan-closing', 1, 'morph.closing'],
+      ['boundary-extraction-dan-hole-filling', 0, 'morph.boundary'],
+      ['boundary-extraction-dan-hole-filling', 1, 'morph.hole_filling'],
     ]);
     for (const row of rows) {
       const plugin = registry.get(row.visualizerType);
@@ -123,6 +131,7 @@ describe('prisma/seed.ts', () => {
       })),
     );
     expect(bySlug('sliding-window')[1]?.config).toMatchObject({ padding: 'none' });
+    expect(bySlug('erosi')[1]?.config).toMatchObject({ se: { shape: 'cross', size: 3 } });
   });
 
   it('refuses a visualization the engine does not accept', () => {
@@ -162,7 +171,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
-      visualizations: 15,
+      visualizations: 23,
       users: 0,
     });
   });

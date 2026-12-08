@@ -4,4 +4,4 @@ export * from './plugin.js';
 export * from './protocol.js';
 export * from './registry.js';
 export * from './run.js';
-export { isSymmetric180, KERNEL_PRESETS } from './plugins/index.js';
+export { isSymmetric180, KERNEL_PRESETS, seMatrix } from './plugins/index.js';
