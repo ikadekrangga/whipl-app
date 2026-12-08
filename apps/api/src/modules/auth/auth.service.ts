@@ -1,9 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { LoginRequest, PublicUser, RegisterRequest } from '@whipl/shared';
 
 import { AppError } from '../../common/errors/app-error.js';
 import { TransactionRunner } from '../../infra/prisma/transaction.js';
-import { type AuditContext, AuditRepository } from '../audit/audit.repository.js';
+import type { AuditContext } from '../audit/audit.repository.js';
+import { AuditService } from '../audit/audit.service.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { toPublicUser, UsersService } from '../users/users.service.js';
 import { LoginThrottle } from './login-throttle.js';
@@ -30,14 +31,12 @@ const REGISTER_CONFLICT = 'Tidak dapat mendaftar dengan email ini.';
 /** Register, login, logout (API_SPECIFICATION.md §4.2, SECURITY_GUIDELINES.md §2–4). */
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
-
   constructor(
     private readonly users: UsersRepository,
     private readonly usersService: UsersService,
     private readonly passwords: PasswordService,
     private readonly sessions: SessionService,
-    private readonly audit: AuditRepository,
+    private readonly audit: AuditService,
     private readonly transactions: TransactionRunner,
     private readonly throttle: LoginThrottle,
   ) {}
@@ -68,15 +67,12 @@ export class AuthService {
       );
       // A concurrent registration with the same email won the race.
       if (created === null) throw new AppError('conflict', { detail: REGISTER_CONFLICT });
-      await this.audit.record(
-        {
-          ...this.auditFields(ctx),
-          actorId: created.id,
-          action: 'auth.register',
-          entityId: created.id,
-        },
-        tx,
-      );
+      await this.audit.record(tx, {
+        ...this.auditFields(ctx),
+        actorId: created.id,
+        action: 'auth.register',
+        entityId: created.id,
+      });
       return created;
     });
     return { user: toPublicUser(user), session: await this.startSession(user, ctx) };
@@ -105,15 +101,12 @@ export class AuthService {
     await this.throttle.recordSuccess(input.email, ip);
     await this.transactions.run(async (tx) => {
       await this.users.recordLogin(user.id, new Date(), tx);
-      await this.audit.record(
-        {
-          ...this.auditFields(ctx),
-          actorId: user.id,
-          action: 'auth.login_success',
-          entityId: user.id,
-        },
-        tx,
-      );
+      await this.audit.record(tx, {
+        ...this.auditFields(ctx),
+        actorId: user.id,
+        action: 'auth.login_success',
+        entityId: user.id,
+      });
     });
     return { user: toPublicUser(user), session: await this.startSession(user, ctx) };
   }
@@ -130,7 +123,7 @@ export class AuthService {
 
   async logout(userId: string, ctx: AuthContext): Promise<void> {
     if (ctx.sid !== null) await this.sessions.revoke(ctx.sid);
-    await this.audit.record({
+    await this.audit.record(undefined, {
       ...this.auditFields(ctx),
       actorId: userId,
       action: 'auth.logout',
@@ -140,7 +133,7 @@ export class AuthService {
 
   async logoutAll(userId: string, ctx: AuthContext): Promise<void> {
     const revoked = await this.sessions.revokeAllForUser(userId);
-    await this.audit.record({
+    await this.audit.record(undefined, {
       ...this.auditFields(ctx),
       actorId: userId,
       action: 'auth.logout_all',
@@ -167,19 +160,13 @@ export class AuthService {
     userId: string | null,
     reason: string,
   ): void {
-    this.audit
-      .record({
-        ...this.auditFields(ctx),
-        actorId: userId,
-        action: 'auth.login_failed',
-        entityId: userId,
-        metadata: { email, reason },
-      })
-      .catch((error: unknown) => {
-        this.logger.warn(
-          `audit auth.login_failed not written (${error instanceof Error ? error.name : 'unknown'})`,
-        );
-      });
+    this.audit.recordAsync({
+      ...this.auditFields(ctx),
+      actorId: userId,
+      action: 'auth.login_failed',
+      entityId: userId,
+      metadata: { email, reason },
+    });
   }
 
   private auditFields(ctx: AuthContext): AuditContext & { entityType: 'user' } {

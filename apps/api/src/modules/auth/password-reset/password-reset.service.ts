@@ -6,7 +6,8 @@ import { AppError } from '../../../common/errors/app-error.js';
 import { ENV } from '../../../infra/config/config.module.js';
 import type { Env } from '../../../infra/config/env.schema.js';
 import { TransactionRunner } from '../../../infra/prisma/transaction.js';
-import { type AuditContext, AuditRepository } from '../../audit/audit.repository.js';
+import type { AuditContext } from '../../audit/audit.repository.js';
+import { AuditService } from '../../audit/audit.service.js';
 import { MailQueue } from '../../mail/mail.queue.js';
 import { passwordResetEmail, RESET_TOKEN_TTL_MINUTES } from '../../mail/templates.js';
 import { UsersRepository } from '../../users/users.repository.js';
@@ -29,7 +30,7 @@ export class PasswordResetService {
     private readonly users: UsersRepository,
     private readonly passwords: PasswordService,
     private readonly sessions: SessionService,
-    private readonly audit: AuditRepository,
+    private readonly audit: AuditService,
     private readonly transactions: TransactionRunner,
     private readonly mail: MailQueue,
     @Inject(ENV) private readonly env: Env,
@@ -56,16 +57,13 @@ export class PasswordResetService {
         now,
         tx,
       );
-      await this.audit.record(
-        {
-          ...ctx,
-          actorId: user.id,
-          action: 'auth.password_reset_requested',
-          entityType: 'user',
-          entityId: user.id,
-        },
-        tx,
-      );
+      await this.audit.record(tx, {
+        ...ctx,
+        actorId: user.id,
+        action: 'auth.password_reset_requested',
+        entityType: 'user',
+        entityId: user.id,
+      });
     });
     const link = `${this.env.APP_ORIGIN}/reset-password?token=${token}`;
     try {
@@ -96,16 +94,13 @@ export class PasswordResetService {
         });
       }
       await this.users.updatePassword(owner, passwordHash, tx);
-      await this.audit.record(
-        {
-          ...ctx,
-          actorId: owner,
-          action: 'auth.password_reset',
-          entityType: 'user',
-          entityId: owner,
-        },
-        tx,
-      );
+      await this.audit.record(tx, {
+        ...ctx,
+        actorId: owner,
+        action: 'auth.password_reset',
+        entityType: 'user',
+        entityId: owner,
+      });
       return owner;
     });
     await this.sessions.revokeAllForUser(userId);
