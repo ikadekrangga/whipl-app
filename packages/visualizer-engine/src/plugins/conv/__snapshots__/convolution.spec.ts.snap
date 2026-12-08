@@ -1,0 +1,596 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`conv.convolution > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 5,
+          "state": "window",
+        },
+      ],
+      "data": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "pad",
+    },
+    {
+      "data": [
+        [
+          -1,
+          0,
+          1,
+        ],
+        [
+          -2,
+          0,
+          2,
+        ],
+        [
+          -1,
+          0,
+          1,
+        ],
+      ],
+      "dtype": "float64",
+      "id": "w",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Kernel 3×3 butuh zero padding p = 1 agar output tetap 5×5. Konvolusi memakai kernel yang diputar 180° dulu.",
+  "vars": {
+    "clip": "false",
+    "p": "1",
+    "padding": "zero",
+  },
+}
+`;
+
+exports[`conv.convolution > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+        [
+          10,
+          10,
+          10,
+          200,
+          200,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          -30,
+          0,
+          -570,
+          -570,
+          600,
+        ],
+        [
+          -40,
+          0,
+          -760,
+          -760,
+          800,
+        ],
+        [
+          -40,
+          0,
+          -760,
+          -760,
+          800,
+        ],
+        [
+          -40,
+          0,
+          -760,
+          -760,
+          800,
+        ],
+        [
+          -30,
+          0,
+          -570,
+          -570,
+          600,
+        ],
+      ],
+      "dtype": "float64",
+      "id": "out",
+    },
+  ],
+  "index": 27,
+  "line": null,
+  "narration": "Selesai. Output tidak di-clip, jadi nilai negatif atau di atas 255 tetap terlihat.",
+  "vars": {
+    "clip": "false",
+  },
+}
+`;
+
+exports[`conv.convolution > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 3,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          200,
+          200,
+          0,
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "pad",
+    },
+    {
+      "data": [
+        [
+          1,
+          0,
+          -1,
+        ],
+        [
+          2,
+          0,
+          -2,
+        ],
+        [
+          1,
+          0,
+          -1,
+        ],
+      ],
+      "dtype": "float64",
+      "id": "w_rot",
+    },
+    {
+      "data": [
+        [
+          10,
+          0,
+          -200,
+        ],
+        [
+          20,
+          0,
+          -400,
+        ],
+        [
+          10,
+          0,
+          -200,
+        ],
+      ],
+      "dtype": "float64",
+      "id": "produk",
+      "label": "win × w_rot",
+    },
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 2,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          -30,
+          0,
+          -570,
+          -570,
+          600,
+        ],
+        [
+          -40,
+          0,
+          -760,
+          -760,
+          800,
+        ],
+        [
+          -40,
+          0,
+          -760,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "float64",
+      "id": "out",
+    },
+  ],
+  "index": 14,
+  "line": 6,
+  "narration": "Jendela pad[2:5, 2:5] dikalikan elemen demi elemen dengan w_rot, lalu semua hasilnya dijumlahkan: out[2, 2] = -760.",
+  "vars": {
+    "jumlah": "-760",
+    "x": "2",
+    "y": "2",
+  },
+}
+`;

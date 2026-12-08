@@ -47,3 +47,16 @@ export const EXAMPLE_IMAGE: Grid = [
   [130, 90, 255],
   [0, 127, 128],
 ];
+
+/**
+ * f(y, x) with the border rule of a padding mode, read straight from the image (no pad()):
+ * zero → 0 outside, replicate → nearest edge pixel. Reference implementations use it.
+ */
+export function sample(img: Grid, y: number, x: number, mode: 'zero' | 'replicate'): number {
+  const [height, width] = shapeOf(img);
+  const inside = y >= 0 && y < height && x >= 0 && x < width;
+  if (!inside && mode === 'zero') return 0;
+  return at(img, Math.min(Math.max(y, 0), height - 1), Math.min(Math.max(x, 0), width - 1));
+}
+
+export const paddingModeSchema = z.enum(['zero', 'replicate']);

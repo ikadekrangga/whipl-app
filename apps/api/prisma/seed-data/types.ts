@@ -22,7 +22,7 @@ export interface SeedVisualization {
   /** A registered visualizer type, e.g. "array.padding". */
   type: string;
   title: string;
-  /** Defaults to the plugin's defaultConfig. */
+  /** Fields overriding the plugin's defaultConfig. */
   config?: Record<string, unknown>;
 }
 

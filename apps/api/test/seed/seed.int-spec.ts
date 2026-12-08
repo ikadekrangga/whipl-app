@@ -1,6 +1,6 @@
 import { verify } from '@node-rs/argon2';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { registry } from '@whipl/visualizer-engine';
+import { KERNEL_PRESETS, registry } from '@whipl/visualizer-engine';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { inject } from 'vitest';
 
@@ -42,7 +42,7 @@ describe('prisma/seed.ts', () => {
       categories: 2,
       series: 4,
       lessons: 16,
-      visualizations: 5,
+      visualizations: 15,
       users: 3,
     });
     expect(await counts()).toEqual({
@@ -50,7 +50,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
-      visualizations: 5,
+      visualizations: 15,
       users: 3,
     });
 
@@ -78,10 +78,14 @@ describe('prisma/seed.ts', () => {
     expect(hits.map((hit) => hit.slug)).toContain('erosi');
   });
 
-  it('attaches the Series S1 visualizations with configs valid for the engine', async () => {
+  it('attaches the Series S1 and S2 visualizations with configs valid for the engine', async () => {
     await seed(db, { NODE_ENV: 'test', SEED_DEFAULT_PASSWORD: PASSWORD });
     const rows = await db.visualization.findMany({
-      orderBy: [{ lesson: { orderIndex: 'asc' } }, { orderIndex: 'asc' }],
+      orderBy: [
+        { lesson: { series: { slug: 'asc' } } },
+        { lesson: { orderIndex: 'asc' } },
+        { orderIndex: 'asc' },
+      ],
       include: { lesson: { select: { slug: true } } },
     });
     expect(rows.map((v) => [v.lesson.slug, v.orderIndex, v.visualizerType])).toEqual([
@@ -90,13 +94,35 @@ describe('prisma/seed.ts', () => {
       ['slicing-dan-padding', 1, 'array.padding'],
       ['loop-bersarang', 0, 'loop.traversal'],
       ['operasi-per-piksel', 0, 'loop.pointwise'],
+      ['sliding-window', 0, 'conv.sliding_window'],
+      ['sliding-window', 1, 'conv.sliding_window'],
+      ['korelasi-vs-konvolusi', 0, 'conv.correlation'],
+      ['korelasi-vs-konvolusi', 1, 'conv.convolution'],
+      ['filter-linear', 0, 'conv.convolution'],
+      ['filter-linear', 1, 'conv.convolution'],
+      ['filter-linear', 2, 'conv.convolution'],
+      ['filter-linear', 3, 'conv.convolution'],
+      ['filter-linear', 4, 'conv.convolution'],
+      ['filter-non-linear', 0, 'filter.rank'],
     ]);
     for (const row of rows) {
       const plugin = registry.get(row.visualizerType);
       expect(row.visualizerVersion).toBe(plugin.version);
       expect(plugin.configSchema.safeParse(row.config).success).toBe(true);
     }
-    expect(rows.at(-1)?.config).toMatchObject({ op: 'threshold', threshold: 128 });
+    const bySlug = (slug: string) => rows.filter((v) => v.lesson.slug === slug);
+    expect(bySlug('operasi-per-piksel')[0]?.config).toMatchObject({
+      op: 'threshold',
+      threshold: 128,
+    });
+    // Presets override only the kernel; the rest comes from the plugin's defaultConfig.
+    expect(bySlug('filter-linear').map((v) => v.config)).toEqual(
+      (['mean', 'gaussian', 'sobel_x', 'sobel_y', 'laplacian'] as const).map((preset) => ({
+        ...(registry.get('conv.convolution').defaultConfig as object),
+        kernel: KERNEL_PRESETS[preset],
+      })),
+    );
+    expect(bySlug('sliding-window')[1]?.config).toMatchObject({ padding: 'none' });
   });
 
   it('refuses a visualization the engine does not accept', () => {
@@ -136,7 +162,7 @@ describe('prisma/seed.ts', () => {
       series: 4,
       lessons: 16,
       publishedLessons: 16,
-      visualizations: 5,
+      visualizations: 15,
       users: 0,
     });
   });

@@ -1,0 +1,562 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`filter.rank > keeps frames 0, middle and last stable > first 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          255,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          0,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          255,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          10,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "cells": [
+        {
+          "c": 1,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 1,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 1,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 5,
+          "state": "window",
+        },
+        {
+          "c": 5,
+          "r": 5,
+          "state": "window",
+        },
+      ],
+      "data": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          255,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          0,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          255,
+          255,
+        ],
+        [
+          0,
+          0,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          0,
+          0,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "pad",
+    },
+  ],
+  "index": 0,
+  "line": 1,
+  "narration": "Filter median: setiap jendela 3×3 diurutkan, lalu diambil nilai tengah (indeks 4 dari 9). Tidak ada perkalian dengan kernel.",
+  "vars": {
+    "i": "4",
+    "k": "3",
+    "op": "median",
+  },
+}
+`;
+
+exports[`filter.rank > keeps frames 0, middle and last stable > last 1`] = `
+{
+  "grids": [
+    {
+      "data": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          255,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          0,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          255,
+        ],
+        [
+          0,
+          10,
+          10,
+          10,
+          10,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "img",
+    },
+    {
+      "data": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "out",
+    },
+  ],
+  "index": 26,
+  "line": null,
+  "narration": "Selesai: nilai ekstrem (0 dan 255) berada di ujung urutan sehingga tidak terpilih; noise hilang.",
+  "vars": {
+    "i": "4",
+    "k": "3",
+    "op": "median",
+  },
+}
+`;
+
+exports[`filter.rank > keeps frames 0, middle and last stable > middle 1`] = `
+{
+  "grids": [
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 2,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 3,
+          "state": "window",
+        },
+        {
+          "c": 2,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 4,
+          "r": 4,
+          "state": "window",
+        },
+        {
+          "c": 3,
+          "r": 3,
+          "state": "current",
+        },
+      ],
+      "data": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          255,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          0,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          255,
+          255,
+        ],
+        [
+          0,
+          0,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          0,
+          0,
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "pad",
+    },
+    {
+      "cells": [
+        {
+          "c": 4,
+          "r": 0,
+          "state": "match",
+        },
+      ],
+      "data": [
+        [
+          0,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          255,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "urut",
+      "label": "jendela terurut",
+    },
+    {
+      "cells": [
+        {
+          "c": 2,
+          "r": 2,
+          "state": "written",
+        },
+      ],
+      "data": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+        ],
+        [
+          10,
+          10,
+          10,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      ],
+      "dtype": "uint8",
+      "id": "out",
+    },
+  ],
+  "index": 13,
+  "line": 5,
+  "narration": "Jendela di (2, 2) diurutkan; nilai tengah adalah 10, jadi out[2, 2] = 10.",
+  "vars": {
+    "hasil": "10",
+    "i": "4",
+    "k": "3",
+    "op": "median",
+    "x": "2",
+    "y": "2",
+  },
+}
+`;
