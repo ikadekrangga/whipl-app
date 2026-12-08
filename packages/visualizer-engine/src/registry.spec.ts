@@ -38,11 +38,15 @@ describe('PluginRegistry', () => {
     });
   });
 
-  it('the built-in registry holds the Series S1 plugins', () => {
+  it('the built-in registry holds the Series S1 and S2 plugins', () => {
     expect(registry.list().map((p) => p.type)).toEqual([
       'array.indexing',
       'array.padding',
       'array.slicing',
+      'conv.convolution',
+      'conv.correlation',
+      'conv.sliding_window',
+      'filter.rank',
       'loop.pointwise',
       'loop.traversal',
     ]);

@@ -22,6 +22,14 @@ export interface SeedSummary {
   users: number;
 }
 
+/** The seed lists only the fields that differ from the plugin's defaultConfig. */
+function withDefaults(defaults: unknown, overrides: Record<string, unknown> | undefined): unknown {
+  if (overrides === undefined) return defaults;
+  return typeof defaults === 'object' && defaults !== null
+    ? { ...defaults, ...overrides }
+    : overrides;
+}
+
 /** Validates a seed visualization through the same registry the API uses (throws if invalid). */
 export function visualizationFields({ type, title, config }: SeedVisualization) {
   const plugin = registry.get(type);
@@ -30,7 +38,9 @@ export function visualizationFields({ type, title, config }: SeedVisualization) 
     visualizerVersion: plugin.version,
     title,
     // configSchema output is plain JSON data (numbers, strings, arrays, objects).
-    config: plugin.configSchema.parse(config ?? plugin.defaultConfig) as Prisma.InputJsonValue,
+    config: plugin.configSchema.parse(
+      withDefaults(plugin.defaultConfig, config),
+    ) as Prisma.InputJsonValue,
   };
 }
 

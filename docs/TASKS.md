@@ -255,7 +255,7 @@
 - **Definition of Done:** DoD global + seed diperbarui dan dijalankan ulang tanpa error.
 
 ### T5.3 — Plugin Series S2: Konvolusi & Filter
-- **Status:** [ ]
+- **Status:** [x] 2026-12-08 — 4 plugin S2 terdaftar; engine 118 test (reference + fast-check, kernel asimetris ≠ / simetris =, frame rotasi 180° US-06 AC1/AC2); seed 15 visualization dijalankan ulang; verify hijau
 - **Depends on:** T5.2
 - **Objective:** `conv.sliding_window`, `conv.correlation`, `conv.convolution` (dengan frame rotasi kernel 180°), dan `filter.rank` (median/min/max).
 - **Scope:** Plugin + test + seed lesson S2 (preset kernel mean, Gaussian 3×3, Sobel x/y, Laplacian).

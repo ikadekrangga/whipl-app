@@ -1,4 +1,6 @@
-// Lesson content for the seed (PRD.md §5.2). Visualizations are added in Phase 5.
+// Lesson content for the seed (PRD.md §5.2), with the Series S2 visualizations (T5.3).
+import { KERNEL_PRESETS } from '@whipl/visualizer-engine';
+
 import type { SeedSeries } from './types.js';
 
 export const convolutionSeries: SeedSeries = {
@@ -17,6 +19,14 @@ export const convolutionSeries: SeedSeries = {
       summary:
         'Jendela k×k yang bergeser ke setiap posisi piksel dan ukuran output yang dihasilkan.',
       estimatedMinutes: 10,
+      visualizations: [
+        { type: 'conv.sliding_window', title: 'Jendela 3×3 dengan zero padding' },
+        {
+          type: 'conv.sliding_window',
+          title: 'Tanpa padding: output menyusut',
+          config: { padding: 'none' },
+        },
+      ],
       contentMd: `Banyak operasi citra menghitung output di $(y, x)$ dari **jendela** $k \\times k$ di sekitar piksel tersebut. Jendela digeser ke setiap posisi, satu piksel per langkah (*stride* 1), mengikuti urutan *row-major* yang sama dengan loop bersarang.
 
 Pada citra yang sudah di-*padding* dengan $p = \\lfloor k / 2 \\rfloor$, jendela untuk piksel $(y, x)$ adalah \`pad[y:y+k, x:x+k]\`. Pusat jendela berada tepat di atas piksel asli $(y, x)$, karena piksel itu kini ada di posisi $(y + p, x + p)$.
@@ -31,6 +41,10 @@ Yang dilakukan di dalam jendela menentukan jenis filternya: jumlah berbobot memb
       title: 'Korelasi vs konvolusi',
       summary: 'Beda korelasi dan konvolusi: kernel diputar 180° dan kapan hasilnya sama.',
       estimatedMinutes: 15,
+      visualizations: [
+        { type: 'conv.correlation', title: 'Korelasi dengan Sobel x' },
+        { type: 'conv.convolution', title: 'Konvolusi dengan Sobel x (kernel diputar 180°)' },
+      ],
       contentMd: `Untuk kernel $w$ berukuran $(2a + 1) \\times (2b + 1)$, **korelasi** menjumlahkan perkalian kernel dengan tetangga pada posisi yang sama:
 $$g(y, x) = \\sum_{i=-a}^{a} \\sum_{j=-b}^{b} w(i, j)\\, f(y + i, x + j)$$
 
@@ -48,6 +62,21 @@ Konvolusi punya sifat komutatif dan asosiatif, sehingga dua filter yang diterapk
       title: 'Filter linear: mean, Gaussian, Sobel, Laplacian',
       summary: 'Kernel smoothing dan kernel turunan, serta arti jumlah koefisien kernel.',
       estimatedMinutes: 20,
+      visualizations: [
+        { type: 'conv.convolution', title: 'Mean 3×3', config: { kernel: KERNEL_PRESETS.mean } },
+        {
+          type: 'conv.convolution',
+          title: 'Gaussian 3×3',
+          config: { kernel: KERNEL_PRESETS.gaussian },
+        },
+        { type: 'conv.convolution', title: 'Sobel x', config: { kernel: KERNEL_PRESETS.sobel_x } },
+        { type: 'conv.convolution', title: 'Sobel y', config: { kernel: KERNEL_PRESETS.sobel_y } },
+        {
+          type: 'conv.convolution',
+          title: 'Laplacian',
+          config: { kernel: KERNEL_PRESETS.laplacian },
+        },
+      ],
       contentMd: `**Mean** $3 \\times 3$ merata-ratakan sembilan tetangga dengan kernel $\\frac{1}{9}\\mathbf{1}_{3 \\times 3}$. Hasilnya menghaluskan *noise*, tetapi juga mengaburkan tepi.
 
 **Gaussian** memberi bobot lebih besar pada piksel yang dekat dengan pusat:
@@ -69,6 +98,9 @@ Jumlah koefisien kernel memberi petunjuk perilakunya. Kernel *smoothing* berjuml
       summary:
         'Filter berbasis urutan nilai di jendela dan keunggulan median untuk noise salt-and-pepper.',
       estimatedMinutes: 15,
+      visualizations: [
+        { type: 'filter.rank', title: 'Median 3×3 menghapus noise salt-and-pepper' },
+      ],
       contentMd: `Filter non-linear berbasis urutan (*order-statistic filter*) tidak menghitung jumlah berbobot. Nilai di jendela diurutkan, lalu salah satunya dipilih sebagai output: **median** mengambil nilai tengah (elemen ke-5 dari 9 untuk jendela $3 \\times 3$), **min** mengambil yang terkecil, dan **max** yang terbesar.
 
 Median sangat efektif untuk *noise salt-and-pepper*, yaitu piksel acak bernilai 0 atau 255. Nilai ekstrem itu berada di ujung urutan sehingga hampir tidak pernah terpilih. Berbeda dengan mean, median juga mempertahankan tepi yang tajam karena outputnya selalu salah satu nilai asli di jendela.
