@@ -60,3 +60,33 @@ export const seriesDetailSchema = seriesSummarySchema.extend({
   lessons: z.array(lessonSummarySchema),
 });
 export type SeriesDetail = z.infer<typeof seriesDetailSchema>;
+
+export const lessonLinkSchema = z.object({ slug: z.string(), title: z.string() });
+export type LessonLink = z.infer<typeof lessonLinkSchema>;
+
+export const publicVisualizationSchema = z.object({
+  id: z.uuid(),
+  visualizerType: z.string(),
+  visualizerVersion: z.number().int(),
+  title: z.string().nullable(),
+  /** JSON from the database, validated against the plugin's configSchema when written. */
+  config: z.unknown(),
+});
+export type PublicVisualization = z.infer<typeof publicVisualizationSchema>;
+
+/** GET /series/{seriesSlug}/lessons/{lessonSlug}. */
+export const lessonDetailSchema = z.object({
+  id: z.uuid(),
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string().nullable(),
+  contentMd: z.string(),
+  estimatedMinutes: z.number().int(),
+  series: z.object({ slug: z.string(), title: z.string() }),
+  /** In orderIndex order. */
+  visualizations: z.array(publicVisualizationSchema),
+  /** Neighbouring published lessons of the same series. */
+  prev: lessonLinkSchema.nullable(),
+  next: lessonLinkSchema.nullable(),
+});
+export type LessonDetail = z.infer<typeof lessonDetailSchema>;
