@@ -19,9 +19,17 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# On GitHub Actions, failures also become annotations, which are readable without log access.
+annotate() {
+  echo "$1" >&2
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::error title=nginx-test::$1"; fi
+}
+nginx_logs() { "${compose[@]}" logs --no-log-prefix --tail 5 nginx 2>&1 | tr '\n' ' '; }
+trap 'annotate "aborted at line $LINENO: $BASH_COMMAND | nginx: $(nginx_logs)"' ERR
+
 pass() { echo "PASS $1"; }
 fail() {
-  echo "FAIL $1" >&2
+  annotate "FAIL $1"
   failures=$((failures + 1))
 }
 check() { # check <name> <command...>
@@ -37,8 +45,8 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=nginx" \
   -keyout .certs/tls.key -out .certs/tls.crt >/dev/null 2>&1
 chmod 644 .certs/tls.key # test-only key, readable by the nginx workers
 
-if ! "${compose[@]}" up -d --wait >/dev/null 2>&1; then
-  "${compose[@]}" logs nginx >&2
+if ! up_output="$("${compose[@]}" up -d --wait 2>&1)"; then
+  annotate "compose up failed: $(tail -n 3 <<<"$up_output" | tr '\n' ' ') | nginx: $(nginx_logs)"
   exit 1
 fi
 
