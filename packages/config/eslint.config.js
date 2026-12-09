@@ -70,6 +70,8 @@ export default tseslint.config(
       // Integration harness: database URLs from CI and the environment for the Prisma CLI
       'apps/api/test/setup/**',
       'apps/web/src/lib/env.ts',
+      // Reads only NODE_ENV, which Next.js inlines at build time
+      'apps/web/src/lib/build-env.ts',
       'apps/web/src/instrumentation.ts',
       // E2E harness: the target URL and CI flag
       'playwright.config.ts',
@@ -174,6 +176,31 @@ export default tseslint.config(
             include: ['alt', 'aria-label', 'aria-description', 'title', 'placeholder', 'label'],
           },
           message: 'UI text belongs in apps/web/messages/id.json (useTranslations).',
+        },
+      ],
+    },
+  },
+  {
+    // DEVELOPMENT_GUIDELINES.md §3: the web app talks to the API only through lib/api-client.ts
+    // (CSRF, problem+json) and lib/server-fetch.ts (cache tags); sentry.ts reads its config.
+    files: ['apps/web/src/**/*.{ts,tsx}', '**/web/src/**/*.{ts,tsx}'],
+    ignores: [
+      '**/src/lib/api-client.ts',
+      '**/src/lib/server-fetch.ts',
+      '**/src/lib/sentry.ts',
+      '**/*.{spec,test}.{ts,tsx}',
+      '**/src/test/**',
+    ],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'fetch', message: 'Use apiRequest (lib/api-client) or serverFetch.' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[property.name='fetch']",
+          message: 'Use apiRequest (lib/api-client) or serverFetch.',
         },
       ],
     },
