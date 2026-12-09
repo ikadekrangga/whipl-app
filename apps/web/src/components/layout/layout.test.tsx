@@ -1,23 +1,37 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithIntl } from '../../test/render';
+import { api, problem, server, useMswServer } from '../../test/msw';
+import { renderWithIntl, renderWithProviders } from '../../test/render';
 import { ErrorView } from './error-view';
 import { SiteFooter } from './site-footer';
 import { MAIN_CONTENT_ID, SiteHeader } from './site-header';
 import { StaticPage } from './static-page';
 
 const pathname = vi.hoisted(() => ({ current: '/' }));
-vi.mock('next/navigation', () => ({ usePathname: () => pathname.current }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => pathname.current,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+
+useMswServer();
 
 describe('SiteHeader', () => {
   beforeEach(() => {
     pathname.current = '/';
+    // The header's account menu asks who is signed in: a visitor here.
+    server.use(
+      http.get('*/runtime-config', () =>
+        HttpResponse.json({ sentryDsn: null, environment: 'test' }),
+      ),
+      http.get(api('/auth/me'), () => problem(401, 'unauthenticated')),
+    );
   });
 
   it('the skip link is the first Tab stop and points at the main content', async () => {
-    renderWithIntl(<SiteHeader />);
+    renderWithProviders(<SiteHeader />);
     await userEvent.tab();
     const skip = screen.getByRole('link', { name: 'Lewati ke konten utama' });
     expect(document.activeElement).toBe(skip);
@@ -26,7 +40,7 @@ describe('SiteHeader', () => {
 
   it('marks the current page in the main navigation', () => {
     pathname.current = '/about';
-    renderWithIntl(<SiteHeader />);
+    renderWithProviders(<SiteHeader />);
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
     expect(within(nav).getByRole('link', { name: 'Tentang' }).getAttribute('aria-current')).toBe(
       'page',
@@ -39,7 +53,7 @@ describe('SiteHeader', () => {
 
   it('the small-screen menu opens from the keyboard and lists every page', async () => {
     const user = userEvent.setup();
-    renderWithIntl(<SiteHeader />);
+    renderWithProviders(<SiteHeader />);
     screen.getByRole('button', { name: 'Buka menu' }).focus();
     await user.keyboard('{Enter}');
     const items = within(screen.getByRole('menu')).getAllByRole('menuitem');

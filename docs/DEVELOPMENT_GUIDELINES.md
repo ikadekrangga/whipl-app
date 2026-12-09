@@ -27,7 +27,8 @@ pnpm dev                          # web :3000, api :4000, lewat nginx: http://lo
 | `pnpm lint` | ESLint + Prettier check |
 | `pnpm typecheck` | `tsc --noEmit` di semua workspace |
 | `pnpm test` | Unit + integration test (Vitest; integration API butuh Docker) |
-| `pnpm test:e2e` | Playwright terhadap stack Compose |
+| `pnpm test:e2e` | Playwright (Chromium, Firefox, WebKit) lewat proxy HTTPS `https://127.0.0.1:8443`. Urutan lokal: `pnpm dev:infra`, `pnpm db:migrate`, `pnpm build`, `pnpm e2e:proxy`, lalu `pnpm test:e2e` (API, worker, dan web build dijalankan otomatis). `E2E_BASE_URL` menargetkan stack lain yang sudah berjalan |
+| `pnpm e2e:proxy` | Nginx HTTPS khusus E2E (`infra/nginx/e2e.conf`, sertifikat self-signed di `.e2e-certs/`). HTTPS diperlukan karena cookie sesi selalu `Secure` dan WebKit menolaknya di `http://localhost` |
 | `pnpm test:load` | k6 (butuh env `K6_BASE_URL`) |
 | `pnpm db:migrate` / `db:seed` / `db:reset` | Prisma. `db:seed` idempoten: 2 category, 4 series, 16 lesson published (PRD §5.2) + pengguna dev `admin@`/`author@`/`learner@whipl.local` dengan password `SEED_DEFAULT_PASSWORD` (tidak dibuat di production). Konten lesson ada di `apps/api/prisma/seed-data/` |
 | `pnpm db:seed:large` | Data uji performa (50 series, 2.000 lesson, 10.000 pengguna, 200.000 progress) di category `uji-performa`; ±1,5 menit, menolak berjalan di production |

@@ -56,8 +56,10 @@ test('keyboard: skip link first, then the whole navigation in order', async ({
   test.skip(browserName === 'webkit', 'Tab key focus order is not emulated in WebKit');
   const tab = 'Tab';
   await page.goto('/');
+  // The account link appears once the session check answered (a visitor here).
+  await expect(page.getByRole('link', { name: 'Masuk' })).toBeVisible();
   const stops: string[] = [];
-  for (let i = 0; i < 7; i += 1) {
+  for (let i = 0; i < 8; i += 1) {
     await page.keyboard.press(tab);
     stops.push(await focused(page));
   }
@@ -66,6 +68,7 @@ test('keyboard: skip link first, then the whole navigation in order', async ({
     'Whipl, ke beranda',
     'Beranda',
     'Tentang',
+    'Masuk',
     'Tentang',
     'Privasi',
     'Ketentuan',

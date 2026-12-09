@@ -66,6 +66,54 @@
     "backHome": "Kembali ke beranda",
     "code": "Kode galat {code}"
   },
+  "auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "Password baru",
+      "displayName": "Nama tampilan"
+    },
+    "passwordHint": "Minimal {min} karakter. Frasa panjang lebih mudah diingat.",
+    "pending": "Memproses…",
+    "login": {
+      "title": "Masuk ke Whipl",
+      "lead": "Lanjutkan belajar dari langkah terakhir Anda.",
+      "submit": "Masuk",
+      "forgot": "Lupa password?",
+      "noAccount": "Belum punya akun?",
+      "registerLink": "Daftar sekarang"
+    },
+    "register": {
+      "title": "Buat akun Whipl",
+      "lead": "Simpan progres belajar dan snippet kode Anda.",
+      "submit": "Buat akun",
+      "conflict": "Tidak dapat mendaftar dengan email ini.",
+      "haveAccount": "Sudah punya akun?",
+      "loginLink": "Masuk"
+    },
+    "forgot": {
+      "title": "Lupa password",
+      "lead": "Masukkan email akun Anda. Kami kirim tautan untuk membuat password baru.",
+      "submit": "Kirim tautan reset",
+      "sent": "Jika email tersebut terdaftar, tautan reset password sudah dikirim. Periksa kotak masuk Anda; tautan berlaku 30 menit.",
+      "backToLogin": "Kembali ke halaman masuk"
+    },
+    "reset": {
+      "title": "Buat password baru",
+      "lead": "Password baru menggantikan yang lama, dan semua sesi di perangkat lain akan keluar.",
+      "submit": "Simpan password",
+      "done": "Password berhasil diperbarui.",
+      "loginLink": "Masuk dengan password baru",
+      "invalidToken": "Tautan reset tidak valid atau sudah kedaluwarsa.",
+      "missingToken": "Tautan reset tidak lengkap.",
+      "requestNew": "Minta tautan baru"
+    },
+    "account": {
+      "login": "Masuk",
+      "menu": "Menu akun {name}",
+      "logout": "Keluar"
+    }
+  },
   "apiErrors": {
     "bad_request": "Permintaan tidak valid. Muat ulang halaman lalu coba lagi.",
     "unauthenticated": "Sesi Anda sudah berakhir. Silakan masuk lagi.",

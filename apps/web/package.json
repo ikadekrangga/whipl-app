@@ -14,6 +14,7 @@
     "@sentry/browser": "11.23.0",
     "@tanstack/react-query": "5.108.6",
     "@whipl/shared": "workspace:*",
+    "@hookform/resolvers": "7.0.12",
     "@whipl/ui-tokens": "workspace:*",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -23,6 +24,7 @@
     "radix-ui": "1.8.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
     "tailwind-merge": "3.7.3",
     "zod": "4.6.7"
   },

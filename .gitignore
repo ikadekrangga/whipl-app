@@ -44,3 +44,5 @@ apps/api/src/generated/
 # Playwright
 /test-results/
 /playwright-report/
+# Self-signed certificate of the local E2E proxy (infra/scripts/e2e-proxy.sh)
+/.e2e-certs/

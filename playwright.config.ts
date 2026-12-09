@@ -1,13 +1,33 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// DEVELOPMENT_GUIDELINES.md §5: E2E in tests/e2e on Chromium, Firefox and WebKit.
-// E2E_BASE_URL points the tests at a running stack (Compose); without it they start the built
-// web app (`pnpm build` first) on E2E_PORT with throwaway test configuration.
+// DEVELOPMENT_GUIDELINES.md §5: E2E in tests/e2e on Chromium, Firefox and WebKit, through the
+// real stack: an HTTPS Nginx (infra/nginx/e2e.conf, same-origin /api/v1) in front of web and
+// API, with PostgreSQL, Redis and Mailpit behind them. HTTPS because the session cookie is
+// always Secure and WebKit drops Secure cookies from http://localhost.
+//
+// Locally: `pnpm dev:infra`, `pnpm db:migrate`, `pnpm build`, `pnpm e2e:proxy`, then
+// `pnpm test:e2e`; the built API, worker and web are started here with APP_ORIGIN set to the
+// proxy. CI does the same (.github/workflows/ci.yml, job e2e). E2E_BASE_URL targets another
+// running stack (e.g. local-prod) without starting anything.
 const env = process.env;
-const port = Number(env['E2E_PORT'] ?? 3100);
-const external = env['E2E_BASE_URL'];
-const baseURL = external ?? `http://127.0.0.1:${port}`;
 const ci = env['CI'] === 'true';
+const external = env['E2E_BASE_URL'];
+// 127.0.0.1, not localhost: browsers differ in trying ::1 first, and the proxy is IPv4 only.
+const baseURL = external ?? 'https://127.0.0.1:8443';
+const apiPort = env['PORT'] ?? '4000';
+
+/** Mailpit's HTTP API, where the tests read the emails the API sends. */
+export const mailpitUrl = env['E2E_MAILPIT_URL'] ?? 'http://localhost:8025';
+
+// The apps' own configuration (.env locally, the job's env in CI), with the proxy as origin:
+// the API checks Origin against APP_ORIGIN and builds the reset links from it.
+const serverEnv = {
+  ...Object.fromEntries(
+    Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined),
+  ),
+  APP_ORIGIN: baseURL,
+  CDN_BASE_URL: baseURL,
+};
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -15,7 +35,8 @@ export default defineConfig({
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL, trace: 'retain-on-failure' },
+  // The local proxy's certificate is self-signed.
+  use: { baseURL, trace: 'retain-on-failure', ignoreHTTPSErrors: external === undefined },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
@@ -23,20 +44,30 @@ export default defineConfig({
   ],
   ...(external === undefined
     ? {
-        webServer: {
-          command: `pnpm --filter @whipl/web exec next start --port ${port}`,
-          url: `${baseURL}/api/health`,
-          reuseExistingServer: !ci,
-          timeout: 120_000,
-          env: {
-            // Test-only values; the pages under test call no other service.
-            APP_ORIGIN: baseURL,
-            API_INTERNAL_URL: `${baseURL}/api-unused`,
-            CDN_BASE_URL: baseURL,
-            PYODIDE_VERSION: '0.0.0',
-            REVALIDATE_SECRET: 'e2e-only-revalidate-secret-0123456789abcdef',
+        // Ports as infra/nginx/e2e.conf expects them: web on 3000, API on 4000.
+        webServer: [
+          {
+            command: 'pnpm --filter @whipl/api start',
+            url: `http://localhost:${apiPort}/api/v1/health/ready`,
+            reuseExistingServer: !ci,
+            timeout: 120_000,
+            env: serverEnv,
           },
-        },
+          {
+            // Sends the queued emails (BullMQ); it has no port, so wait for its start line.
+            command: 'pnpm --filter @whipl/api start:worker',
+            wait: { stdout: /worker started/ },
+            timeout: 120_000,
+            env: serverEnv,
+          },
+          {
+            command: 'pnpm --filter @whipl/web start',
+            url: 'http://localhost:3000/api/health',
+            reuseExistingServer: !ci,
+            timeout: 120_000,
+            env: serverEnv,
+          },
+        ],
       }
     : {}),
 });

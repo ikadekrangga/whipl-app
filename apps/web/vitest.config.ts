@@ -10,7 +10,12 @@ export default defineConfig({
     coverage: {
       enabled: true,
       provider: 'v8',
-      include: ['src/components/**/*.tsx', 'src/lib/**/*.ts'],
+      include: [
+        'src/components/**/*.tsx',
+        'src/features/**/*.{ts,tsx}',
+        'src/lib/**/*.ts',
+        'src/proxy.ts',
+      ],
       exclude: ['src/**/*.{spec,test}.{ts,tsx}'],
       thresholds: { lines: 60, functions: 60, branches: 60, statements: 60 },
     },
