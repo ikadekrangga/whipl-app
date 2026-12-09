@@ -21,6 +21,7 @@
     "typecheck": "turbo run typecheck && tsc -p tests/e2e",
     "test": "turbo run test",
     "test:e2e": "playwright test",
+    "e2e:proxy": "bash infra/scripts/e2e-proxy.sh",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {

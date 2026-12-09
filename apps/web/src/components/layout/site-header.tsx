@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { AccountMenu } from './account-menu';
 import { MainNav } from './main-nav';
 
 export const MAIN_CONTENT_ID = 'konten';
@@ -24,7 +25,10 @@ export function SiteHeader() {
         >
           {t('brand')}
         </Link>
-        <MainNav />
+        <div className="flex items-center gap-2">
+          <MainNav />
+          <AccountMenu />
+        </div>
       </div>
     </header>
   );

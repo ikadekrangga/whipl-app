@@ -100,15 +100,70 @@ jobs:
   e2e:
     name: e2e (Playwright + axe)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    # The real stack, as `pnpm dev:infra` + built apps: an HTTPS Nginx (infra/nginx/e2e.conf)
+    # in front of web (3000) and API (4000) on the runner; PostgreSQL, Redis and Mailpit as
+    # services. playwright.config.ts sets APP_ORIGIN to https://127.0.0.1:8443 for the apps.
+    services:
+      postgres:
+        image: postgres:17.12-alpine3.24@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: whipl
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d whipl"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+      mailpit:
+        image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+        ports: ['1025:1025', '8025:8025']
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      # CI-only throwaway stack; secrets are generated per run below.
+      DATABASE_URL: postgresql://whipl_app:whipl_ci@localhost:5432/whipl
+      DATABASE_MIGRATION_URL: postgresql://whipl_migrator:whipl_ci@localhost:5432/whipl
+      REDIS_URL: redis://localhost:6379
+      MAIL_PROVIDER: smtp
+      MAIL_FROM: Whipl <noreply@whipl.localhost>
+      SMTP_URL: smtp://localhost:1025
+      # Nginx reaches the API from the Docker bridge network.
+      TRUSTED_PROXY_CIDRS: 172.16.0.0/12
+      API_INTERNAL_URL: http://localhost:4000
+      PYODIDE_VERSION: 314.0.8
+      E2E_MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
         with:
           turbo-cache-key: e2e
-      - run: pnpm turbo run build --filter=@whipl/web
+      - name: Generate per-run secrets
+        run: |
+          for name in SESSION_SECRET CSRF_SECRET REVALIDATE_SECRET; do
+            value="$(openssl rand -base64 48)"
+            echo "::add-mask::${value}"
+            echo "${name}=${value}" >> "$GITHUB_ENV"
+          done
+      - name: Create database roles (roles.sql)
+        run: >-
+          docker exec -i "${{ job.services.postgres.id }}"
+          psql -v ON_ERROR_STOP=1 -U postgres -d whipl
+          -v migrator_password=whipl_ci -v app_password=whipl_ci -v readonly_password=whipl_ci
+          < apps/api/prisma/sql/roles.sql
+      - run: pnpm db:migrate
+      - run: pnpm turbo run build --filter=@whipl/web --filter=@whipl/api
+      - name: Start the HTTPS proxy (infra/nginx/e2e.conf)
+        run: bash infra/scripts/e2e-proxy.sh
       # Browser builds matching the locked @playwright/test version.
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # Starts the built API, worker and web (playwright.config.ts) and runs every browser.
       - run: pnpm test:e2e
 
   security:
@@ -146,6 +201,6 @@ jobs:
         run: >-
           docker run --rm -v "$PWD:/mnt" -w /mnt
           koalaman/shellcheck:stable@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f
-          infra/scripts/update-cloudflare-ips.sh infra/nginx/test/run.sh
+          infra/scripts/update-cloudflare-ips.sh infra/nginx/test/run.sh infra/scripts/e2e-proxy.sh
       - name: Nginx tests (a)-(f)
         run: bash infra/nginx/test/run.sh
