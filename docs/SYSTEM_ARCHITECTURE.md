@@ -65,8 +65,8 @@ Di browser, **Python Worker** (Pyodide) berjalan terpisah dari main thread. Work
 | Registry | GitHub Container Registry (GHCR) | Docker Hub | Terintegrasi dengan GitHub Actions |
 | CI/CD | GitHub Actions | GitLab CI, CircleCI | Repo di GitHub, gratis untuk skala ini |
 | Email | Resend atau Amazon SES (adapter) | SMTP sendiri | Deliverability; di dev memakai Mailpit |
-| Observability | pino → Loki, Prometheus (`@prometheus-io/client`, penerus `prom-client`) + Grafana, Sentry (`@sentry/node`), uptime monitor eksternal | Datadog | Open source atau tier gratis; Datadog terlalu mahal untuk skala awal |
-| Testing | Vitest (+ Testing Library dan jsdom untuk komponen), Supertest, Playwright (+ `@axe-core/playwright`), k6, OWASP ZAP | Jest, Cypress | Vitest cepat dan kompatibel ESM; Playwright untuk multi-browser |
+| Observability | pino → Loki, Prometheus (`@prometheus-io/client`, penerus `prom-client`) + Grafana, Sentry (`@sentry/node` di API, `@sentry/browser` di web; aktif hanya bila DSN diisi), uptime monitor eksternal | Datadog | Open source atau tier gratis; Datadog terlalu mahal untuk skala awal |
+| Testing | Vitest (+ Testing Library dan jsdom untuk komponen, MSW untuk mock HTTP), Supertest, Playwright (+ `@axe-core/playwright`), k6, OWASP ZAP | Jest, Cypress | Vitest cepat dan kompatibel ESM; Playwright untuk multi-browser |
 
 **Versi:** gunakan Node.js LTS aktif terbaru, serta versi stabil terbaru Next.js, NestJS, Prisma, dan Pyodide **saat Task T1.1 dikerjakan**. Kunci semua versi persis di `package.json` (tanpa `^`/`~`) dan di tag image Docker (dengan digest).
 

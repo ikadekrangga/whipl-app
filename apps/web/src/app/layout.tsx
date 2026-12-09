@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 
 import { MAIN_CONTENT_ID, SiteHeader } from '../components/layout/site-header';
 import { SiteFooter } from '../components/layout/site-footer';
+import { QueryProvider } from '../components/providers/query-provider';
 import { ToastProvider } from '../components/ui/toast';
 import { TooltipProvider } from '../components/ui/tooltip';
 import { locale } from '../lib/i18n/config';
@@ -44,11 +45,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <NextIntlClientProvider>
           <TooltipProvider>
             <ToastProvider>
-              <SiteHeader />
-              <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
-                {children}
-              </main>
-              <SiteFooter />
+              <QueryProvider>
+                <SiteHeader />
+                <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
+                  {children}
+                </main>
+                <SiteFooter />
+              </QueryProvider>
             </ToastProvider>
           </TooltipProvider>
         </NextIntlClientProvider>
