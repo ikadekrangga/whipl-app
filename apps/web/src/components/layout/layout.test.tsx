@@ -57,7 +57,7 @@ describe('SiteHeader', () => {
     screen.getByRole('button', { name: 'Buka menu' }).focus();
     await user.keyboard('{Enter}');
     const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toEqual(['Beranda', 'Tentang']);
+    expect(items.map((item) => item.textContent)).toEqual(['Beranda', 'Series', 'Tentang']);
     expect(items[0]?.getAttribute('aria-current')).toBe('page');
   });
 });

@@ -8,6 +8,17 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
+  // SYSTEM_ARCHITECTURE.md §8. Next.js's own value for ISR pages allows stale copies for a year,
+  // and browsers honour it too, so a published change could stay hidden from a returning visitor.
+  headers: () =>
+    Promise.resolve(
+      ['/', '/series', '/series/:slug'].map((source) => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'public, s-maxage=60, stale-while-revalidate=600' },
+        ],
+      })),
+    ),
 };
 
 export default withNextIntl(nextConfig);

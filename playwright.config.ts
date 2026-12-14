@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+
 import { defineConfig, devices } from '@playwright/test';
 
 // DEVELOPMENT_GUIDELINES.md §5: E2E in tests/e2e on Chromium, Firefox and WebKit, through the
@@ -5,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
 // API, with PostgreSQL, Redis and Mailpit behind them. HTTPS because the session cookie is
 // always Secure and WebKit drops Secure cookies from http://localhost.
 //
-// Locally: `pnpm dev:infra`, `pnpm db:migrate`, `pnpm build`, `pnpm e2e:proxy`, then
+// Locally: `pnpm dev:infra`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm build`, `pnpm e2e:proxy`, then
 // `pnpm test:e2e`; the built API, worker and web are started here with APP_ORIGIN set to the
 // proxy. CI does the same (.github/workflows/ci.yml, job e2e). E2E_BASE_URL targets another
 // running stack (e.g. local-prod) without starting anything.
@@ -18,6 +21,13 @@ const apiPort = env['PORT'] ?? '4000';
 
 /** Mailpit's HTTP API, where the tests read the emails the API sends. */
 export const mailpitUrl = env['E2E_MAILPIT_URL'] ?? 'http://localhost:8025';
+
+/** Password of the seeded dev users (pnpm db:seed): the job's env in CI, .env locally. */
+export const seedPassword =
+  env['SEED_DEFAULT_PASSWORD'] ??
+  (existsSync('.env')
+    ? parseEnv(readFileSync('.env', 'utf8'))['SEED_DEFAULT_PASSWORD']
+    : undefined);
 
 // The apps' own configuration (.env locally, the job's env in CI), with the proxy as origin:
 // the API checks Origin against APP_ORIGIN and builds the reset links from it.
@@ -45,7 +55,18 @@ export default defineConfig({
   use: { baseURL, trace: 'retain-on-failure', ignoreHTTPSErrors: external === undefined },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: perfTests },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: perfTests },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Firefox revalidates a stale page in the background with a document request, which
+        // Playwright takes for a navigation and then waits for until the test times out.
+        launchOptions: {
+          firefoxUserPrefs: { 'network.http.stale_while_revalidate.enabled': false },
+        },
+      },
+      testIgnore: perfTests,
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: perfTests },
     // Timing tests run last and alone, so other tests do not compete for the CPU.
     {

@@ -51,7 +51,7 @@ test('keyboard: skip link first, then the whole navigation in order', async ({
   // The account link appears once the session check answered (a visitor here).
   await expect(page.getByRole('link', { name: 'Masuk' })).toBeVisible();
   const stops: string[] = [];
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < 7; i += 1) {
     await page.keyboard.press(tab);
     stops.push(await focused(page));
   }
@@ -59,12 +59,17 @@ test('keyboard: skip link first, then the whole navigation in order', async ({
     'Lewati ke konten utama',
     'Whipl, ke beranda',
     'Beranda',
+    'Series',
     'Tentang',
     'Masuk',
-    'Tentang',
-    'Privasi',
-    'Ketentuan',
+    'Lihat semua series',
   ]);
+  // The catalog's links in between depend on its content; the footer follows them.
+  await page.getByRole('main').getByRole('link').last().focus();
+  for (const name of ['Tentang', 'Privasi', 'Ketentuan']) {
+    await page.keyboard.press(tab);
+    expect(await focused(page)).toBe(name);
+  }
 
   // The skip link moves focus to the main content.
   await page.goto('/');

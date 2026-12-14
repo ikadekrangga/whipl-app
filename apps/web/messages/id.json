@@ -14,6 +14,7 @@
     "copyright": "© {year} Whipl",
     "nav": {
       "home": "Beranda",
+      "series": "Series",
       "about": "Tentang"
     },
     "footer": {
@@ -41,6 +42,29 @@
       "corner-dot": "titik di sudut",
       "check-icon": "ikon centang",
       "cross-icon": "ikon silang"
+    },
+    "browse": "Lihat semua series",
+    "categoriesTitle": "Mulai dari mana?",
+    "categorySeries": "{count} series"
+  },
+  "catalog": {
+    "title": "Semua series",
+    "lead": "Setiap series berisi lesson berurutan dengan visualizer yang bisa Anda coba sendiri.",
+    "empty": "Belum ada series yang diterbitkan.",
+    "loading": "Memuat katalog",
+    "breadcrumb": "Category",
+    "lessons": "Daftar lesson",
+    "lessonCount": "{count} lesson",
+    "progress": "{percent}%",
+    "minutes": "{minutes} menit",
+    "difficulty": {
+      "beginner": "Pemula",
+      "intermediate": "Menengah",
+      "advanced": "Lanjutan"
+    },
+    "status": {
+      "completed": "selesai",
+      "in_progress": "sedang dipelajari"
     }
   },
   "pages": {

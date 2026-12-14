@@ -267,7 +267,7 @@ Repository  →  akses Prisma (satu-satunya tempat query DB)
 |---|---|---|
 | Browser + Cloudflare | `/_next/static/*`, `/pyodide/*`, font | 1 tahun, `immutable` (nama file ber-hash/berversi) |
 | Cloudflare | Halaman HTML publik (katalog, lesson) | `s-maxage=60, stale-while-revalidate=600`; purge per URL saat publish |
-| Next.js data cache | Respons API katalog/lesson | Tag `series:{slug}`, `lesson:{id}`; `revalidateTag` saat publish |
+| Next.js data cache | Respons API katalog/lesson | 1 jam; tag `catalog`, `series:{slug}`, `lesson:{id}`; `revalidateTag` saat publish |
 | Redis (API) | `catalog:series:list`, `catalog:series:{slug}`, `lesson:{id}` | TTL 10 menit + hapus eksplisit saat ada tulisan (*cache-aside*) |
 | Tidak di-cache | Semua endpoint `/me/*`, `/admin/*`, `/auth/*` | `Cache-Control: no-store` |
 

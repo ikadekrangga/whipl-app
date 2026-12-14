@@ -52,7 +52,7 @@ describe('serverFetch', () => {
     expect(url).toBe(`${env.API_INTERNAL_URL}api/v1/categories`);
     expect(init).toEqual({
       headers: { accept: 'application/json' },
-      next: { tags: ['series:citra', 'lesson:l1'], revalidate: 60 },
+      next: { tags: ['series:citra', 'lesson:l1'], revalidate: 3600 },
     });
     expect(init?.credentials).toBeUndefined();
   });

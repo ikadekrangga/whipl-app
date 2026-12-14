@@ -10,6 +10,8 @@ import { getEnv } from './env';
 
 /** Data cache tags, revalidated by the API on publish (SYSTEM_ARCHITECTURE.md §8). */
 export const cacheTags = {
+  /** Categories and the series list. */
+  catalog: 'catalog',
   series: (slug: string) => `series:${slug}`,
   lesson: (id: string) => `lesson:${id}`,
 } as const;
@@ -17,14 +19,14 @@ export const cacheTags = {
 export interface ServerFetchOptions<S extends z.ZodType> {
   schema: S;
   tags?: readonly string[];
-  /** Seconds until the cached response is stale; matches the API's s-maxage by default. */
+  /** Seconds until the response is stale; an hour by default, as publishing revalidates its tags. */
   revalidate?: number | false;
 }
 
 /** GET a public endpoint. Throws ApiError on a non-2xx status (e.g. 404 → call notFound()). */
 export async function serverFetch<S extends z.ZodType>(
   path: string,
-  { schema, tags = [], revalidate = 60 }: ServerFetchOptions<S>,
+  { schema, tags = [], revalidate = 3600 }: ServerFetchOptions<S>,
 ): Promise<z.output<S>> {
   const base = getEnv().API_INTERNAL_URL.replace(/\/+$/, '');
   const response = await fetch(`${base}/${API_PREFIX}${path}`, {

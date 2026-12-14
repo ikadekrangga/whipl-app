@@ -146,7 +146,7 @@ jobs:
           turbo-cache-key: e2e
       - name: Generate per-run secrets
         run: |
-          for name in SESSION_SECRET CSRF_SECRET REVALIDATE_SECRET; do
+          for name in SESSION_SECRET CSRF_SECRET REVALIDATE_SECRET SEED_DEFAULT_PASSWORD; do
             value="$(openssl rand -base64 48)"
             echo "::add-mask::${value}"
             echo "${name}=${value}" >> "$GITHUB_ENV"
@@ -158,6 +158,8 @@ jobs:
           -v migrator_password=whipl_ci -v app_password=whipl_ci -v readonly_password=whipl_ci
           < apps/api/prisma/sql/roles.sql
       - run: pnpm db:migrate
+      # The catalog the tests browse, and the dev users they sign in as.
+      - run: pnpm db:seed
       - run: pnpm turbo run build --filter=@whipl/web --filter=@whipl/api
       - name: Start the HTTPS proxy (infra/nginx/e2e.conf)
         run: bash infra/scripts/e2e-proxy.sh

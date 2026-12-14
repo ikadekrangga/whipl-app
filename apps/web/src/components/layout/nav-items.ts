@@ -1,6 +1,7 @@
 /** Main navigation; keys are message keys under layout.nav. */
 export const navItems = [
   { href: '/', key: 'home' },
+  { href: '/series', key: 'series' },
   { href: '/about', key: 'about' },
 ] as const;
 
