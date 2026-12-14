@@ -38,6 +38,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
+  // Longer than the 5 s after which the proxy retries a lost connection (infra/nginx/e2e.conf).
+  expect: { timeout: 10_000 },
   reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
   // The local proxy's certificate is self-signed.
   use: { baseURL, trace: 'retain-on-failure', ignoreHTTPSErrors: external === undefined },

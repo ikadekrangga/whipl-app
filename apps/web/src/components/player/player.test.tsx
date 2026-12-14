@@ -154,7 +154,7 @@ describe('Player', () => {
     expect(screen.getByText('Awal')).toBeTruthy();
     expect(screen.getByText('shape=(64,64)')).toBeTruthy();
     expect(screen.getByText('halo')).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toContain('NameError');
+    expect(screen.getAllByRole('status')[0]?.textContent).toContain('NameError');
     expect(button('Putar')).toHaveProperty('disabled', true);
     const cells = screen.getAllByRole('gridcell');
     expect(cells.map((cell) => cell.getAttribute('aria-label'))).toEqual([

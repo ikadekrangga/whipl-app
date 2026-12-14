@@ -195,12 +195,81 @@
         "match": "cocok",
         "mismatch": "tidak cocok"
       }
+    },
+    "params": {
+      "title": "Ubah input dan parameter",
+      "reset": "Reset",
+      "randomize": "Acak",
+      "blocked": "Perbaiki input yang ditandai untuk memutar.",
+      "pending": "Menyiapkan langkah…",
+      "rows": "Baris",
+      "columns": "Kolom",
+      "size": "Ukuran",
+      "preset": "Preset",
+      "shape": "Bentuk",
+      "cells": "Sel {name}",
+      "cell": "baris {r} kolom {c}",
+      "toggle": "baris {r} kolom {c} nilai {value}",
+      "errors": {
+        "number": "Isi dengan angka",
+        "integer": "Nilai harus bilangan bulat",
+        "range": "Nilai {min}–{max}"
+      },
+      "presets": {
+        "mean": "Rata-rata",
+        "gaussian": "Gaussian",
+        "sobel_x": "Sobel x",
+        "sobel_y": "Sobel y",
+        "laplacian": "Laplacian",
+        "custom": "Buatan sendiri"
+      },
+      "shapes": {
+        "square": "Kotak",
+        "cross": "Silang",
+        "custom": "Buatan sendiri"
+      },
+      "fields": {
+        "image": "Citra",
+        "kernel": "Kernel",
+        "se": "Structuring element",
+        "y": "Baris (y)",
+        "x": "Kolom (x)",
+        "y0": "Baris awal (y0)",
+        "y1": "Baris akhir (y1)",
+        "x0": "Kolom awal (x0)",
+        "x1": "Kolom akhir (x1)",
+        "size": "Ukuran",
+        "mode": "Jenis padding",
+        "padding": "Jenis padding",
+        "clip": "Batasi hasil ke 0–255",
+        "op": "Operasi",
+        "threshold": "Threshold (T)",
+        "seed": "Titik awal",
+        "maxIterations": "Iterasi maksimal",
+        "connectivity": "Ketetanggaan",
+        "levels": "Jumlah level",
+        "tolerance": "Toleransi"
+      },
+      "options": {
+        "none": "Tanpa padding",
+        "zero": "Nol",
+        "replicate": "Replicate (tepi terdekat)",
+        "median": "Median",
+        "min": "Minimum",
+        "max": "Maksimum",
+        "negative": "Negatif",
+        "threshold": "Threshold",
+        "binary_invert": "Balik biner"
+      }
     }
   },
   "devPlayer": {
     "title": "Pemutar (halaman pengembangan)",
     "fixtures": {
       "erosion": "Erosi biner (morph.erosion)",
+      "pointwise": "Operasi per piksel (loop.pointwise)",
+      "convolution": "Konvolusi (conv.convolution)",
+      "worker": "Erosi biner lewat Web Worker",
       "perf": "Uji performa: 2.000 langkah"
     }
   }

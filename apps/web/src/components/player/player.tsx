@@ -2,7 +2,7 @@
 
 import type { Trace } from '@whipl/visualizer-engine';
 import { useTranslations } from 'next-intl';
-import { type KeyboardEvent, useId, useSyncExternalStore } from 'react';
+import { type KeyboardEvent, useEffect, useId, useSyncExternalStore } from 'react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Controls } from './controls';
@@ -17,13 +17,15 @@ export interface PlayerProps {
   title: string;
   /** Time per step at 1× speed. */
   baseStepMs?: number;
+  /** Why the trace cannot be played now (e.g. invalid input); shown next to a disabled Play. */
+  playBlocked?: string | undefined;
 }
 
 /** Plays any Trace (PRD.md FR-03): grids, pseudocode, variables, narration and output per step. */
-export function Player({ trace, title, baseStepMs = BASE_STEP_MS }: PlayerProps) {
+export function Player({ trace, title, baseStepMs = BASE_STEP_MS, playBlocked }: PlayerProps) {
   return (
     <PlayerProvider trace={trace}>
-      <PlayerView title={title} baseStepMs={baseStepMs} />
+      <PlayerView title={title} baseStepMs={baseStepMs} playBlocked={playBlocked} />
     </PlayerProvider>
   );
 }
@@ -51,7 +53,15 @@ function useHydrated(): boolean {
 // Below lg the grid and the code share one tab strip; from lg both show side by side.
 const panelClass = 'mt-0 grid data-[state=inactive]:hidden lg:data-[state=inactive]:grid';
 
-function PlayerView({ title, baseStepMs }: { title: string; baseStepMs: number }) {
+function PlayerView({
+  title,
+  baseStepMs,
+  playBlocked,
+}: {
+  title: string;
+  baseStepMs: number;
+  playBlocked: string | undefined;
+}) {
   const t = useTranslations('player');
   const store = usePlayerStore();
   const shortcutsId = useId();
@@ -60,14 +70,19 @@ function PlayerView({ title, baseStepMs }: { title: string; baseStepMs: number }
   const frame = usePlayer((s) => s.trace.frames[s.index]);
   const playing = usePlayer((s) => s.playing);
   usePlayback(baseStepMs);
+  const blocked = playBlocked !== undefined;
+  useEffect(() => {
+    if (blocked) store.getState().pause();
+  }, [blocked, store]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || isOwnKey(event)) return;
     const actions = store.getState();
     if (event.key === 'ArrowRight') actions.step(1);
     else if (event.key === 'ArrowLeft') actions.step(-1);
-    else if (event.key === ' ') actions.togglePlay();
-    else return;
+    else if (event.key === ' ') {
+      if (!blocked) actions.togglePlay();
+    } else return;
     event.preventDefault();
   };
 
@@ -111,7 +126,7 @@ function PlayerView({ title, baseStepMs }: { title: string; baseStepMs: number }
         </div>
       </Tabs>
       <div className="sticky bottom-0 -mx-3 border-t border-border bg-surface px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-mx-4 sm:px-4">
-        <Controls />
+        <Controls playBlocked={playBlocked} />
       </div>
     </section>
   );
