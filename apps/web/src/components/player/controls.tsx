@@ -17,7 +17,7 @@ import { usePlayer } from './player-context';
 const rangeClass = 'h-11 min-w-0 cursor-pointer accent-(--color-accent)';
 
 /** Step, play/pause, speed and scrubber. Every control is a native button or range with a name. */
-export function Controls() {
+export function Controls({ playBlocked }: { playBlocked?: string | undefined }) {
   const t = useTranslations('player');
   const index = usePlayer((s) => s.index);
   const last = usePlayer((s) => lastIndex(s.trace));
@@ -52,7 +52,7 @@ export function Controls() {
           <Button
             size="icon"
             aria-label={playing ? t('controls.pause') : t('controls.play')}
-            disabled={last === 0}
+            disabled={last === 0 || playBlocked !== undefined}
             onClick={togglePlay}
           >
             {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
@@ -78,6 +78,9 @@ export function Controls() {
         </div>
         <p data-testid="player-step" className="font-mono text-sm text-ink tabular-nums">
           {stepText}
+        </p>
+        <p role="status" className="text-sm font-medium text-ink empty:hidden">
+          {playBlocked}
         </p>
         <label className="ml-auto flex items-center gap-2 text-sm text-muted">
           {t('controls.speed')}

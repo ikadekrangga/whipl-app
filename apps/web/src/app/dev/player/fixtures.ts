@@ -1,22 +1,26 @@
-import { registry, runPlugin, type Cell, type Frame, type Trace } from '@whipl/visualizer-engine';
+import type { Cell, Frame, Trace } from '@whipl/visualizer-engine';
 
-export const FIXTURES = ['erosion', 'perf'] as const;
+/** Built-in plugins on their default config (US-04, US-05). */
+export const BUILTIN_FIXTURES = {
+  erosion: 'morph.erosion',
+  pointwise: 'loop.pointwise',
+  convolution: 'conv.convolution',
+  // The same trace, with the Web Worker taking over after 10 frames.
+  worker: 'morph.erosion',
+} as const;
+
+export const FIXTURES = ['erosion', 'pointwise', 'convolution', 'worker', 'perf'] as const;
 export type Fixture = (typeof FIXTURES)[number];
 
 export function isFixture(value: string | undefined): value is Fixture {
   return (FIXTURES as readonly string[]).includes(value ?? '');
 }
 
-/** US-04: morph.erosion on its default 7×7 input and 3×3 square SE. */
-function erosionTrace(): Trace {
-  return runPlugin('morph.erosion', registry.get('morph.erosion').defaultConfig);
-}
-
 const PERF_FRAMES = 2000;
 const PERF_SIZE = 10;
 
 /** NFR-03: 2,000 frames on a 10×10 grid, a 3×3 window sweeping it while the output fills in. */
-function perfTrace(): Trace {
+export function perfTrace(): Trace {
   const input = Array.from({ length: PERF_SIZE }, (_, r) =>
     Array.from({ length: PERF_SIZE }, (_, c) => (r * 31 + c * 17) % 256),
   );
@@ -60,8 +64,4 @@ function perfTrace(): Trace {
     frames,
     status: 'ok',
   };
-}
-
-export function fixtureTrace(fixture: Fixture): Trace {
-  return fixture === 'perf' ? perfTrace() : erosionTrace();
 }

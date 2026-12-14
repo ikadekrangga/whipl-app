@@ -84,7 +84,12 @@ test('keyboard: skip link first, then the whole navigation in order', async ({
 
 test('keyboard on a phone-sized screen: the menu button opens the navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  const openHome = async () => {
+    await page.goto('/');
+    // The session check runs after hydration; before that the menu button does not answer.
+    await expect(page.getByRole('link', { name: 'Masuk' })).toBeVisible();
+  };
+  await openHome();
   const menu = page.getByRole('button', { name: 'Buka menu' });
   await menu.focus();
   await page.keyboard.press('Enter');
@@ -99,7 +104,7 @@ test('keyboard on a phone-sized screen: the menu button opens the navigation', a
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/about$/);
 
-  await page.goto('/');
+  await openHome();
   await menu.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
