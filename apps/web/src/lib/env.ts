@@ -32,6 +32,8 @@ export const webEnvShape = {
   SENTRY_DSN_WEB: z.url().optional(),
   FEATURE_TELEMETRY: booleanFlag,
   CSP_REPORT_ONLY: booleanFlag,
+  /** /dev/* fixture pages in a production build (E2E); development always has them. */
+  FEATURE_DEV_PAGES: booleanFlag,
 };
 
 export const webEnvSchema = z
@@ -74,6 +76,11 @@ export function parseWebEnv(raw: Readonly<Record<string, string | undefined>>): 
 }
 
 let cached: WebEnv | undefined;
+
+/** /dev/* pages: development, test, or a production build that opts in (E2E). */
+export function devPagesEnabled(env: WebEnv = getEnv()): boolean {
+  return env.NODE_ENV !== 'production' || env.FEATURE_DEV_PAGES;
+}
 
 /** Validated env, parsed on first use (at server start via instrumentation.ts, not at build time). */
 export function getEnv(): WebEnv {

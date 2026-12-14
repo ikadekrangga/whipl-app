@@ -27,7 +27,11 @@ const serverEnv = {
   ),
   APP_ORIGIN: baseURL,
   CDN_BASE_URL: baseURL,
+  // The player E2E runs on the /dev/player fixtures of the production build.
+  FEATURE_DEV_PAGES: 'true',
 };
+
+const perfTests = /\.perf\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -38,9 +42,17 @@ export default defineConfig({
   // The local proxy's certificate is self-signed.
   use: { baseURL, trace: 'retain-on-failure', ignoreHTTPSErrors: external === undefined },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: perfTests },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: perfTests },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: perfTests },
+    // Timing tests run last and alone, so other tests do not compete for the CPU.
+    {
+      name: 'chromium-perf',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: perfTests,
+      dependencies: ['chromium', 'firefox', 'webkit'],
+      fullyParallel: false,
+    },
   ],
   ...(external === undefined
     ? {

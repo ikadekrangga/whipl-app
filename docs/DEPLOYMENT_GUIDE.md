@@ -84,6 +84,7 @@ Daftar lengkap ada di `.env.example`. Semua divalidasi zod saat boot (`apps/api/
 | `TRUSTED_PROXY_CIDRS` | api | jaringan Docker internal |
 | `NGINX_MODE` | nginx | `local` atau `cloud` |
 | `CSP_REPORT_ONLY` | web | `true` selama pengujian awal CSP |
+| `FEATURE_DEV_PAGES` | web | `false`; `true` hanya untuk E2E (membuka `/dev/*` di build production) |
 
 ## 4. Container
 

@@ -1,5 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+
+import { blockingViolations } from './support/axe';
 
 // T7.1: accessibility (axe, WCAG 2.2 AA), keyboard navigation and the system colour scheme.
 
@@ -7,15 +8,6 @@ const pages = [
   { name: 'beranda', path: '/', status: 200 },
   { name: '404', path: '/halaman-yang-tidak-ada', status: 404 },
 ] as const;
-
-async function blockingViolations(page: Page): Promise<string[]> {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  return results.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
-}
 
 /** Accessible label of the focused element, as a user tabbing through would meet it. */
 const focused = (page: Page) =>
