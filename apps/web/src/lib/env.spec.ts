@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { EnvValidationError, parseWebEnv, webEnvShape } from './env';
+import { devPagesEnabled, EnvValidationError, parseWebEnv, webEnvShape } from './env';
 
 const production = {
   NODE_ENV: 'production',
@@ -42,6 +42,12 @@ describe('parseWebEnv', () => {
   it('validates URLs and the Pyodide version', () => {
     expect(errorOf({ ...production, CDN_BASE_URL: 'ftp://cdn' })).toContain('CDN_BASE_URL');
     expect(errorOf({ ...production, PYODIDE_VERSION: 'latest' })).toContain('PYODIDE_VERSION');
+  });
+
+  it('serves the dev pages in production only when the flag is set', () => {
+    expect(devPagesEnabled(parseWebEnv(production))).toBe(false);
+    expect(devPagesEnabled(parseWebEnv({ ...production, FEATURE_DEV_PAGES: 'true' }))).toBe(true);
+    expect(devPagesEnabled(parseWebEnv({ ...production, NODE_ENV: 'development' }))).toBe(true);
   });
 
   it('uses the secret default only in development', () => {

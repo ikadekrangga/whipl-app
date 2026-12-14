@@ -14,6 +14,7 @@ export default defineConfig({
         'src/components/**/*.tsx',
         'src/features/**/*.{ts,tsx}',
         'src/lib/**/*.ts',
+        'src/stores/**/*.ts',
         'src/proxy.ts',
       ],
       exclude: ['src/**/*.{spec,test}.{ts,tsx}'],

@@ -141,5 +141,67 @@
     "close": "Tutup",
     "dismissNotification": "Tutup notifikasi",
     "notifications": "Notifikasi"
+  },
+  "player": {
+    "label": "Pemutar visualisasi {title}",
+    "step": "Langkah {index} dari {last}",
+    "controls": {
+      "label": "Kontrol pemutar",
+      "first": "Ke langkah pertama",
+      "back": "Mundur satu langkah",
+      "forward": "Maju satu langkah",
+      "last": "Ke langkah terakhir",
+      "play": "Putar",
+      "pause": "Jeda",
+      "speed": "Kecepatan",
+      "speedValue": "{speed}×",
+      "scrubber": "Posisi langkah",
+      "shortcuts": "Pintasan: ← dan → untuk mundur dan maju, Spasi untuk putar atau jeda."
+    },
+    "tabs": {
+      "label": "Tampilan pemutar",
+      "grid": "Grid",
+      "code": "Kode"
+    },
+    "code": {
+      "title": "Pseudocode",
+      "current": "baris aktif"
+    },
+    "vars": {
+      "title": "Variabel",
+      "empty": "Belum ada variabel."
+    },
+    "narration": {
+      "title": "Penjelasan",
+      "empty": "Tidak ada penjelasan untuk langkah ini."
+    },
+    "console": {
+      "title": "Keluaran",
+      "empty": "Belum ada keluaran.",
+      "error": "Eksekusi berhenti karena galat.",
+      "step_limit": "Eksekusi dihentikan: batas jumlah langkah tercapai.",
+      "timeout": "Eksekusi dihentikan: waktu habis."
+    },
+    "grid": {
+      "label": "Grid {name}",
+      "cell": "baris {r} kolom {c} nilai {value}",
+      "cellWithState": "baris {r} kolom {c} nilai {value}, {states}",
+      "empty": "kosong",
+      "states": {
+        "current": "sedang diproses",
+        "window": "dalam jendela",
+        "read": "sedang dibaca",
+        "written": "baru ditulis",
+        "match": "cocok",
+        "mismatch": "tidak cocok"
+      }
+    }
+  },
+  "devPlayer": {
+    "title": "Pemutar (halaman pengembangan)",
+    "fixtures": {
+      "erosion": "Erosi biner (morph.erosion)",
+      "perf": "Uji performa: 2.000 langkah"
+    }
   }
 }
