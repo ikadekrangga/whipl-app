@@ -26,35 +26,42 @@ afterEach(() => {
 });
 
 describe('Player', () => {
-  it('steps forward and back, and shows the step, the code line and the window (US-04 AC1)', () => {
-    renderPlayer();
-    expect(stepText()).toBe(`Langkah 0 dari ${last}`);
-    expect(button('Mundur satu langkah')).toHaveProperty('disabled', true);
+  // About 0.7 s alone, but over 5 s when turbo runs lint, typecheck and build beside it.
+  it(
+    'steps forward and back, and shows the step, the code line and the window (US-04 AC1)',
+    { timeout: 15_000 },
+    () => {
+      renderPlayer();
+      expect(stepText()).toBe(`Langkah 0 dari ${last}`);
+      expect(button('Mundur satu langkah')).toHaveProperty('disabled', true);
 
-    for (let i = 0; i < 3; i++) fireEvent.click(button('Maju satu langkah'));
-    expect(stepText()).toBe(`Langkah 3 dari ${last}`);
+      for (let i = 0; i < 3; i++) fireEvent.click(button('Maju satu langkah'));
+      expect(stepText()).toBe(`Langkah 3 dari ${last}`);
 
-    const frame = erosion.frames[3];
-    const current = screen.getAllByRole('listitem').filter((li) => li.getAttribute('aria-current'));
-    expect(current).toHaveLength(1);
-    expect(current[0]?.textContent).toContain(erosion.code[(frame?.line ?? 0) - 1]);
+      const frame = erosion.frames[3];
+      const current = screen
+        .getAllByRole('listitem')
+        .filter((li) => li.getAttribute('aria-current'));
+      expect(current).toHaveLength(1);
+      expect(current[0]?.textContent).toContain(erosion.code[(frame?.line ?? 0) - 1]);
 
-    const pad = screen.getByRole('grid', { name: 'Grid A (padding 0)' });
-    const windowCells = within(pad)
-      .getAllByRole('gridcell')
-      .filter((cell) => cell.getAttribute('data-states')?.includes('window'));
-    expect(windowCells).toHaveLength(9);
-    expect(windowCells[0]?.getAttribute('aria-label')).toMatch(
-      /^baris \d+ kolom \d+ nilai \d+, .*dalam jendela/,
-    );
+      const pad = screen.getByRole('grid', { name: 'Grid A (padding 0)' });
+      const windowCells = within(pad)
+        .getAllByRole('gridcell')
+        .filter((cell) => cell.getAttribute('data-states')?.includes('window'));
+      expect(windowCells).toHaveLength(9);
+      expect(windowCells[0]?.getAttribute('aria-label')).toMatch(
+        /^baris \d+ kolom \d+ nilai \d+, .*dalam jendela/,
+      );
 
-    fireEvent.click(button('Mundur satu langkah'));
-    expect(stepText()).toBe(`Langkah 2 dari ${last}`);
-    fireEvent.click(button('Ke langkah terakhir'));
-    expect(stepText()).toBe(`Langkah ${last} dari ${last}`);
-    fireEvent.click(button('Ke langkah pertama'));
-    expect(stepText()).toBe(`Langkah 0 dari ${last}`);
-  });
+      fireEvent.click(button('Mundur satu langkah'));
+      expect(stepText()).toBe(`Langkah 2 dari ${last}`);
+      fireEvent.click(button('Ke langkah terakhir'));
+      expect(stepText()).toBe(`Langkah ${last} dari ${last}`);
+      fireEvent.click(button('Ke langkah pertama'));
+      expect(stepText()).toBe(`Langkah 0 dari ${last}`);
+    },
+  );
 
   it('plays on requestAnimationFrame at the chosen speed and stops at the last step (US-04 AC2)', () => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });

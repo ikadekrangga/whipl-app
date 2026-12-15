@@ -296,5 +296,24 @@
       "worker": "Erosi biner lewat Web Worker",
       "perf": "Uji performa: 2.000 langkah"
     }
+  },
+  "lesson": {
+    "content": "Materi",
+    "visualizers": "Visualizer",
+    "loadingVisualizer": "Memuat visualizer",
+    "noscript": "Visualizer membutuhkan JavaScript. Materi di halaman ini tetap bisa dibaca.",
+    "unavailableTitle": "Visualizer belum tersedia",
+    "unavailableBody": "Jenis visualizer “{type}” belum didukung oleh versi Whipl ini. Materi lain di halaman ini tetap bisa dibaca.",
+    "failedTitle": "Visualizer gagal dimuat",
+    "failedBody": "Periksa koneksi Anda, lalu muat ulang halaman.",
+    "markComplete": "Tandai selesai",
+    "completed": "Lesson ini sudah selesai",
+    "loginToSave": "Masuk untuk menandai selesai",
+    "saveFailed": "Progress gagal disimpan.",
+    "retry": "Coba lagi",
+    "tryYourself": "Coba tulis sendiri",
+    "otherLessons": "Lesson lain di series ini",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya"
   }
 }

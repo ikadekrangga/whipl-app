@@ -1,6 +1,11 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+import { loadAllPlugins } from '../lib/visualizer-plugins';
+
+// Components look plugins up synchronously once loaded; the app loads groups on demand.
+await loadAllPlugins();
+
 afterEach(() => {
   cleanup();
 });

@@ -1,15 +1,13 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { RevalidateRequest } from '@whipl/shared';
 
 import { ENV } from '../../infra/config/config.module.js';
 import type { Env } from '../../infra/config/env.schema.js';
 
 /** Next.js cache tags and paths to refresh (API_SPECIFICATION.md §4.6). */
-export interface RevalidationRequest {
-  tags: string[];
-  paths: string[];
-}
+export type RevalidationRequest = RevalidateRequest;
 
 export const REVALIDATE_ATTEMPTS = 3;
 const TIMEOUT_MS = 2_000;

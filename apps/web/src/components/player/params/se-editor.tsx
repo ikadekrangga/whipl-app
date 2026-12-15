@@ -1,6 +1,6 @@
 'use client';
 
-import { seMatrix } from '@whipl/visualizer-engine';
+import { seMatrix } from '@whipl/visualizer-engine/core';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 

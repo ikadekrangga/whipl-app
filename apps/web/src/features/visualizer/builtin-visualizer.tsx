@@ -1,6 +1,6 @@
 'use client';
 
-import { registry, runPlugin } from '@whipl/visualizer-engine';
+import { runTrace } from '@whipl/visualizer-engine/core';
 import { RotateCcwIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -8,8 +8,9 @@ import { useMemo, useState } from 'react';
 import { type Draft, validateDraft } from '../../components/player/params/draft';
 import { fieldsOf } from '../../components/player/params/fields';
 import { ParamsForm } from '../../components/player/params/params-form';
-import { Player } from '../../components/player/player';
+import { Player, type PlayerProps } from '../../components/player/player';
 import { Button } from '../../components/ui/button';
+import { plugins } from '../../lib/visualizer-plugins';
 import { useBuiltinTrace } from './use-builtin-trace';
 
 export interface BuiltinVisualizerProps {
@@ -19,22 +20,40 @@ export interface BuiltinVisualizerProps {
   config: unknown;
   title: string;
   maxInlineFrames?: number;
+  /** Playback reached the last step (see Player). */
+  onEnd?: () => void;
+  layout?: PlayerProps['layout'];
 }
 
-/** A built-in visualizer with its input and parameter form (PRD.md FR-03, US-05). */
+/**
+ * A built-in visualizer with its input and parameter form (PRD.md FR-03, US-05). Its plugin
+ * must be loaded (usePlugin) before it renders.
+ */
 export function BuiltinVisualizer(props: BuiltinVisualizerProps) {
-  const valid = registry.get(props.type).configSchema.safeParse(props.config).success;
+  const valid = plugins.get(props.type).configSchema.safeParse(props.config).success;
   // A broken config has no form to show; the player explains the error.
   return valid ? (
     <EditableVisualizer {...props} />
   ) : (
-    <Player trace={runPlugin(props.type, props.config)} title={props.title} />
+    <Player
+      trace={runTrace(plugins.get(props.type), props.config)}
+      title={props.title}
+      onEnd={props.onEnd}
+      layout={props.layout}
+    />
   );
 }
 
-function EditableVisualizer({ type, config, title, maxInlineFrames }: BuiltinVisualizerProps) {
+function EditableVisualizer({
+  type,
+  config,
+  title,
+  maxInlineFrames,
+  onEnd,
+  layout,
+}: BuiltinVisualizerProps) {
   const t = useTranslations('player.params');
-  const fields = useMemo(() => fieldsOf(registry.toJsonSchema(type)), [type]);
+  const fields = useMemo(() => fieldsOf(plugins.toJsonSchema(type)), [type]);
   const [draft, setDraft] = useState(config as Draft);
   // The last valid config stays on screen while the user fixes the input.
   const [running, setRunning] = useState(config);
@@ -63,7 +82,7 @@ function EditableVisualizer({ type, config, title, maxInlineFrames }: BuiltinVis
           </Button>
         </div>
       </details>
-      <Player trace={trace} title={title} playBlocked={playBlocked} />
+      <Player trace={trace} title={title} playBlocked={playBlocked} onEnd={onEnd} layout={layout} />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 
@@ -39,6 +40,10 @@ const serverEnv = {
   CDN_BASE_URL: baseURL,
   // The player E2E runs on the /dev/player fixtures of the production build.
   FEATURE_DEV_PAGES: 'true',
+  // Publishing revalidates the web pages (API_SPECIFICATION.md §4.6): the API calls the web
+  // server directly, with a secret both share (random per run unless one is configured).
+  WEB_INTERNAL_URL: env['WEB_INTERNAL_URL'] || 'http://localhost:3000',
+  REVALIDATE_SECRET: env['REVALIDATE_SECRET'] || randomBytes(32).toString('hex'),
 };
 
 const perfTests = /\.perf\.spec\.ts$/;

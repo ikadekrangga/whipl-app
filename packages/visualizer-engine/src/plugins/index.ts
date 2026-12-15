@@ -15,6 +15,12 @@ import { morphHoleFilling } from './morph/hole-filling.js';
 import { morphStructuringElement } from './morph/structuring-element.js';
 import { loopPointwise } from './loop/pointwise.js';
 import { loopTraversal } from './loop/traversal.js';
+import { plugins as arrayGroup } from './array/index.js';
+import { plugins as convGroup } from './conv/index.js';
+import { plugins as filterGroup } from './filter/index.js';
+import { plugins as loopGroup } from './loop/index.js';
+import { plugins as morphGroup } from './morph/index.js';
+import { plugins as segGroup } from './seg/index.js';
 
 export { isSymmetric180, KERNEL_PRESETS } from './conv/kernel.js';
 export { seMatrix } from './morph/common.js';
@@ -40,25 +46,12 @@ export {
   segRegionGrowing,
 };
 
-/** Built-in plugins in registration order. */
+/** Built-in plugins in registration order, group by group. */
 export const builtinPlugins = [
-  arrayIndexing,
-  arraySlicing,
-  arrayPadding,
-  loopTraversal,
-  loopPointwise,
-  convSlidingWindow,
-  convCorrelation,
-  convConvolution,
-  filterRank,
-  morphStructuringElement,
-  morphErosion,
-  morphDilation,
-  morphOpening,
-  morphClosing,
-  morphBoundary,
-  morphHoleFilling,
-  segOtsu,
-  segConnectedComponents,
-  segRegionGrowing,
+  ...arrayGroup,
+  ...loopGroup,
+  ...convGroup,
+  ...filterGroup,
+  ...morphGroup,
+  ...segGroup,
 ];

@@ -1,8 +1,9 @@
 'use client';
 
-import { runPlugin, type Trace } from '@whipl/visualizer-engine';
+import { runTrace, type Trace } from '@whipl/visualizer-engine/core';
 import { useEffect, useMemo, useState } from 'react';
 
+import { plugins } from '../../lib/visualizer-plugins';
 import type { TraceRequest } from './trace.worker';
 
 /** Longer traces are generated in a Web Worker, so the page stays responsive (T8.2). */
@@ -24,7 +25,7 @@ export function useBuiltinTrace(
   maxInlineFrames: number = MAX_INLINE_FRAMES,
 ): BuiltinTrace {
   const inline = useMemo(
-    () => runPlugin(type, config, maxInlineFrames),
+    () => runTrace(plugins.get(type), config, maxInlineFrames),
     [type, config, maxInlineFrames],
   );
   // The beginning of a long trace is not a trace that hit the step limit.
@@ -37,7 +38,7 @@ export function useBuiltinTrace(
     const worker = new Worker(new URL('./trace.worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }: MessageEvent<Trace>) => setFull({ inline, trace: data });
     // A worker that cannot start (e.g. blocked) must not cost the user the result.
-    worker.onerror = () => setFull({ inline, trace: runPlugin(type, config) });
+    worker.onerror = () => setFull({ inline, trace: runTrace(plugins.get(type), config) });
     worker.postMessage({ type, config } satisfies TraceRequest);
     return () => worker.terminate();
   }, [tooLong, inline, type, config]);

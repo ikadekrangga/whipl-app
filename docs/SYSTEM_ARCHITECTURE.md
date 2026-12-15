@@ -66,6 +66,7 @@ Di browser, **Python Worker** (Pyodide) berjalan terpisah dari main thread. Work
 | CI/CD | GitHub Actions | GitLab CI, CircleCI | Repo di GitHub, gratis untuk skala ini |
 | Email | Resend atau Amazon SES (adapter) | SMTP sendiri | Deliverability; di dev memakai Mailpit |
 | Observability | pino → Loki, Prometheus (`@prometheus-io/client`, penerus `prom-client`) + Grafana, Sentry (`@sentry/node` di API, `@sentry/browser` di web; aktif hanya bila DSN diisi), uptime monitor eksternal | Datadog | Open source atau tier gratis; Datadog terlalu mahal untuk skala awal |
+| Konten Markdown | `react-markdown` + `remark-gfm` + `remark-math` + `rehype-sanitize` + `rehype-katex` (`katex`) | MDX, `marked` + DOMPurify | Dirender di server tanpa HTML mentah; sanitasi allowlist sesuai `SECURITY_GUIDELINES.md` §7 |
 | Testing | Vitest (+ Testing Library dan jsdom untuk komponen, MSW untuk mock HTTP), Supertest, Playwright (+ `@axe-core/playwright`), k6, OWASP ZAP | Jest, Cypress | Vitest cepat dan kompatibel ESM; Playwright untuk multi-browser |
 
 **Versi:** gunakan Node.js LTS aktif terbaru, serta versi stabil terbaru Next.js, NestJS, Prisma, dan Pyodide **saat Task T1.1 dikerjakan**. Kunci semua versi persis di `package.json` (tanpa `^`/`~`) dan di tag image Docker (dengan digest).
@@ -181,6 +182,7 @@ export interface VisualizerPlugin<C> {
 ```
 
 - **Registry** (`registry.ts`) memetakan `type` → plugin. API memakai registry yang sama untuk memvalidasi `config` visualization (via `configSchema`), sehingga config yang tidak valid tidak pernah masuk ke DB.
+- **Entry point:** `@whipl/visualizer-engine` berisi semua plugin (API, worker trace). Web memakai `@whipl/visualizer-engine/core` (tanpa plugin) dan memuat satu grup per kebutuhan lewat `@whipl/visualizer-engine/plugins/<group>` (`apps/web/src/lib/visualizer-plugins.ts`); grup = bagian `type` sebelum titik.
 - Generator dijalankan **lazy** dan dibatasi `MAX_FRAMES = 5000`.
 - **Test wajib per plugin:** (1) output frame terakhir == `reference()` untuk input default dan 200 input acak (fast-check); (2) jumlah frame sesuai rumus; (3) snapshot frame tertentu.
 
@@ -188,7 +190,7 @@ Daftar plugin MVP sama dengan PRD §5.2.
 
 ### 5.3 Player (frontend)
 
-- `apps/web/src/components/player/`: `Player`, `GridView` (SVG atau CSS grid dengan virtualisasi tidak diperlukan karena ≤ 20×20), `CodePanel`, `VarsPanel`, `Controls`, `ConsolePanel`.
+- `apps/web/src/components/player/`: prop `layout="stacked"` membuat grid dan kode selalu berbagi satu tab (dipakai di kolom kanan halaman lesson); bawaannya berdampingan mulai breakpoint `lg`. Container query tidak dipakai karena menambah biaya layout di setiap langkah (NFR-03). `Player`, `GridView` (SVG atau CSS grid dengan virtualisasi tidak diperlukan karena ≤ 20×20), `CodePanel`, `VarsPanel`, `Controls`, `ConsolePanel`.
 - State di store Zustand: `trace`, `index`, `playing`, `speed`. Komponen grid di-*memoize* per frame.
 - Transisi langkah memakai `requestAnimationFrame`; tidak ada re-render seluruh halaman.
 

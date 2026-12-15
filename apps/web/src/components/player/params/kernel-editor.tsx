@@ -1,6 +1,6 @@
 'use client';
 
-import { KERNEL_PRESETS } from '@whipl/visualizer-engine';
+import { KERNEL_PRESETS } from '@whipl/visualizer-engine/core';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 

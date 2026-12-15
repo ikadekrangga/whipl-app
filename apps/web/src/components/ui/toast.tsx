@@ -11,6 +11,8 @@ export interface ToastOptions {
   title: string;
   description?: string;
   variant?: 'default' | 'danger';
+  /** One button in the toast, e.g. "Coba lagi"; pressing it also closes the toast. */
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastItem extends ToastOptions {
@@ -62,6 +64,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <ToastPrimitive.Description className="text-sm text-muted">
                 {item.description}
               </ToastPrimitive.Description>
+            )}
+            {item.action === undefined ? null : (
+              <ToastPrimitive.Action
+                altText={item.action.label}
+                onClick={item.action.onClick}
+                className="mt-2 inline-flex min-h-11 w-fit items-center rounded-md border border-border-strong px-4 font-medium text-ink hover:bg-subtle"
+              >
+                {item.action.label}
+              </ToastPrimitive.Action>
             )}
             <ToastPrimitive.Close
               aria-label={t('dismissNotification')}

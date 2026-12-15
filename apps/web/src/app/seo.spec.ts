@@ -5,24 +5,31 @@ import { pageMetadata } from '../lib/page-metadata';
 import robots from './robots';
 import sitemap from './sitemap';
 
-const getCatalog = vi.hoisted(() => vi.fn());
-vi.mock('../features/catalog/data', () => ({ getCatalog }));
+const { getCatalog, getSeries } = vi.hoisted(() => ({ getCatalog: vi.fn(), getSeries: vi.fn() }));
+vi.mock('../features/catalog/data', () => ({ getCatalog, getSeries }));
 vi.mock('../lib/env', () => ({ getEnv: () => ({ APP_ORIGIN: 'https://whipl.test' }) }));
 vi.mock('next-intl/server', () => ({
   getTranslations: () => Promise.resolve((key: string) => `site ${key}`),
 }));
 
-afterEach(() => getCatalog.mockReset());
+afterEach(() => {
+  getCatalog.mockReset();
+  getSeries.mockReset();
+});
 
 describe('sitemap.xml', () => {
-  it('lists the public pages and every published series on the configured origin', async () => {
+  it('lists the public pages, every published series and its lessons on the configured origin', async () => {
     getCatalog.mockResolvedValue([{ series: [{ slug: 'a' }] }, { series: [{ slug: 'b' }] }]);
+    getSeries.mockImplementation((slug: string) =>
+      Promise.resolve(slug === 'a' ? { slug, lessons: [{ slug: 'x' }, { slug: 'y' }] } : null),
+    );
     expect((await sitemap()).map(({ url }) => url)).toEqual([
       'https://whipl.test/',
       'https://whipl.test/series',
       'https://whipl.test/about',
       'https://whipl.test/series/a',
-      'https://whipl.test/series/b',
+      'https://whipl.test/series/a/x',
+      'https://whipl.test/series/a/y',
     ]);
   });
 

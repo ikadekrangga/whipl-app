@@ -73,6 +73,8 @@ check "(d) /api/v1/metrics -> 404" \
   test "$(curl_k -o /dev/null -w '%{http_code}' https://nginx/api/v1/metrics)" = 404
 check "(d) /api/revalidate -> 404" \
   test "$(curl_k -o /dev/null -w '%{http_code}' -X POST https://nginx/api/revalidate)" = 404
+check "(d) /api/revalidate/ and /api/revalidate?x -> 404" \
+  test "$(curl_k -o /dev/null -w '%{http_code}' -X POST 'https://nginx/api/revalidate/')$(curl_k -o /dev/null -w '%{http_code}' -X POST 'https://nginx/api/revalidate?x=1')" = 404404
 
 # (e) security headers, no version leak, no HSTS in local mode, HTTP redirects to HTTPS
 # curl prints header lines with CRLF; strip CR so exact-line matches work with any grep.

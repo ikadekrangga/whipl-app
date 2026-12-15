@@ -1,4 +1,4 @@
-import { registry } from '@whipl/visualizer-engine';
+import { plugins } from '../../../lib/visualizer-plugins';
 
 import type { Field, MatrixField, NumberField } from './fields';
 
@@ -92,7 +92,7 @@ function describe(
 /** Checks a draft with the plugin's own configSchema, the same rules the API applies. */
 export function validateDraft(type: string, fields: readonly Field[], draft: Draft): Validated {
   const config = resolveAll(fields, draft);
-  const parsed = registry.get(type).configSchema.safeParse(config);
+  const parsed = plugins.get(type).configSchema.safeParse(config);
   if (parsed.success) return { config: parsed.data, errors: new Map() };
   const errors = new Map<string, DraftError>();
   for (const { path, message } of parsed.error.issues) {

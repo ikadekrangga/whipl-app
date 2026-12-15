@@ -9,6 +9,7 @@ export * from './schemas/admin-users.js';
 export * from './schemas/auth.js';
 export * from './schemas/catalog.js';
 export * from './schemas/progress.js';
+export * from './schemas/revalidation.js';
 export * from './schemas/search.js';
 export * from './schemas/snippets.js';
 export * from './uuid.js';

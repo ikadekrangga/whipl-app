@@ -1,3 +1,4 @@
+// The worker only runs for long traces, so it may hold every plugin.
 import { runPlugin } from '@whipl/visualizer-engine';
 
 export interface TraceRequest {

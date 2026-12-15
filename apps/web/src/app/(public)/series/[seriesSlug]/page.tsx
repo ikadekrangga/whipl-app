@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { MarkdownRenderer } from '../../../../components/markdown/MarkdownRenderer';
 import { getCatalog, getSeries } from '../../../../features/catalog/data';
 import { LessonMarker, SeriesProgress } from '../../../../features/catalog/series-progress';
 import { pageMetadata } from '../../../../lib/page-metadata';
@@ -44,6 +45,9 @@ export default async function SeriesPage({ params }: Props) {
           <h1 className="text-3xl font-semibold tracking-tight text-balance">{series.title}</h1>
           {series.summary === null ? null : (
             <p className="mt-3 text-lg text-muted">{series.summary}</p>
+          )}
+          {series.descriptionMd === null ? null : (
+            <MarkdownRenderer className="text-muted">{series.descriptionMd}</MarkdownRenderer>
           )}
           <p className="mt-6 mb-3 text-sm text-muted">{t(`difficulty.${series.difficulty}`)}</p>
           <SeriesProgress seriesId={series.id} lessonCount={series.lessons.length} />
